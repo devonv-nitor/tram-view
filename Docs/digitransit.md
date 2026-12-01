@@ -10,7 +10,7 @@ polling) is recorded in
 | Data | Transport | API key |
 | ---- | --------- | ------- |
 | Map basemap (HSL's generic map style, no transit geometry) | Digitransit Map API raster tiles, `GET https://cdn.digitransit.fi/map/v3/hsl-map/{z}/{x}/{y}{r}.png?digitransit-subscription-key=<key>` (512 px tiles, CDN-cached 7 days; TV-0018) | required |
-| Tram line overlay (every pattern of every tram route, as map geometry) | Routing API v2 GraphQL, `POST https://api.digitransit.fi/routing/v2/hsl/gtfs/v1`, query `routes(transportModes: [TRAM]) { gtfsId shortName patterns { directionId geometry { lat lon } } }`, fetched once per session and cached; map page only, drawn above the basemap and below the markers (TV-0019) | required |
+| Tram line overlay (every pattern of every tram route, as map geometry) | Routing API v2 GraphQL, `POST https://api.digitransit.fi/routing/v2/hsl/gtfs/v1`, query `TRAM_NETWORK_GEOMETRY_QUERY` in `src/lib/digitransit.ts` (`routes(transportModes: [TRAM, SUBWAY])`; each pattern's geometry and, since TV-0031, its `stops { gtfsId lat lon }`, which feed the stop dots; about 1.08 MB uncompressed, measured 2026-12-01), fetched once per session and cached; map page only, drawn above the basemap and below the markers (TV-0019) | required |
 | Tram vehicle positions (lat/lon, heading, speed, direction, route id, vehicle number) | HFP MQTT over WebSockets, `wss://mqtt.hsl.fi:443/`, topic `/hfp/v2/journey/ongoing/vp/tram/#` (push, ~1 update/s per vehicle) | not needed |
 | Metro train positions (same shape as trams, TV-0029) | same MQTT broker, topic `/hfp/v2/journey/ongoing/vp/metro/#` - one more WebSocket subscription, measured ~40 raw msg/s (trams: ~380-400) | not needed |
 | Metro line metadata (route id -> short name) and metro overlay geometry | no separate request: the tram line-metadata query carries no `transportModes` filter, so the metro routes ride the same response, and the overlay geometry query was widened to `transportModes: [TRAM, SUBWAY]` (TV-0029) - one request per session either way | required |
@@ -516,3 +516,11 @@ unchanged, regardless of the toggle state) but its visibility is
 user-toggleable - the map page's `TO` button hides the pane in place (the
 polylines stay in the DOM), next to the `HM` button that toggles the
 punctuality heatmap, both above the status strip's pill anchor.
+
+TV-0031: the same overlay also draws a small non-interactive dot at every tram
+and metro stop (one per stop `gtfsId`, from zoom 15 up, in its own
+`pointer-events: none` pane at z-index 360 above the lines and below the
+markers; `src/map/StopDotsLayer.ts`, decision in the
+[ADR 0001 stop-dots amendment](./ADR/0001-map-library.md#amendment-stop-dots)).
+The stops ride the overlay's one session-cached request, and the `TO` button
+hides the dots together with the lines.

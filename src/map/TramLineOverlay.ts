@@ -31,12 +31,19 @@
  * basemap tile layer), so a keyless session requests nothing and draws no
  * lines; a failed load is logged once and changes nothing on screen - the
  * basemap, markers and status panel keep working as they do today.
+ *
+ * TV-0031: this class also owns the stop dots (StopDotsLayer, its own pane at
+ * z-index 360) - the network overlay is one thing to the user, so one `TO`
+ * switch covers both. The dots are built from the same resolved geometry (no
+ * second request), `setEnabled` forwards to them, and `dispose` tears them
+ * down with the lines.
  */
 import L from "leaflet";
 import {
   loadTramNetworkGeometry,
   type TramRouteGeometry,
 } from "../lib/digitransit.ts";
+import { StopDotsLayer } from "./StopDotsLayer";
 import {
   METRO_LINE_COLOR,
   TRAM_LINE_CASING_COLOR,
@@ -50,9 +57,13 @@ export class TramLineOverlay {
   private readonly casingPolylines: L.Polyline[] = [];
   private readonly greenPolylines: L.Polyline[] = [];
   private readonly metroPolylines: L.Polyline[] = [];
+  private readonly stopDots: StopDotsLayer;
   private disposed = false;
 
   constructor(private readonly map: L.Map) {
+    // Created after the lines pane so the stop dots' pane (360) is also later
+    // in the DOM; the z-indexes alone fix the stacking.
+    this.stopDots = new StopDotsLayer(map);
     // The overlay's own pane, between the tile pane (200) and the marker
     // pane (600): above the basemap, below the markers. Non-interactive and
     // pointer-transparent, so it cannot capture clicks that reach the map or
@@ -72,6 +83,7 @@ export class TramLineOverlay {
       .then((routes) => {
         if (this.disposed) return;
         this.draw(routes);
+        this.stopDots.draw(routes);
       })
       .catch((cause: unknown) => {
         if (this.disposed) return;
@@ -178,6 +190,7 @@ export class TramLineOverlay {
     if (pane) {
       pane.style.visibility = enabled ? "" : "hidden";
     }
+    this.stopDots.setEnabled(enabled);
   }
 
   /** Removes every polyline and the pane; called when the map itself is
@@ -197,5 +210,6 @@ export class TramLineOverlay {
     this.greenPolylines.length = 0;
     this.metroPolylines.length = 0;
     this.map.getPane(TRAM_OVERLAY_PANE)?.remove();
+    this.stopDots.dispose();
   }
 }
