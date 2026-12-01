@@ -213,16 +213,20 @@ body {
   padding: 0;
 }
 
-/* TV-0027: the status line - dot, "Live · N trams · updated HH:MM" - is
-   centered in the status row; minute precision (not the locale default's
-   seconds) is the mockup's width choice, so the minute cell never breathes
-   a px per second like the TV-0010 panel did. */
+/* TV-0027: the status line - dot, "Live · N trams · M metros · updated
+   HH:MM" - is centered in the status row; minute precision (not the locale
+   default's seconds) is the mockup's width choice, so the minute cell never
+   breathes a px per second like the TV-0010 panel did. TV-0032: the line
+   grew by the metro count, so it may wrap on a narrow strip instead of
+   overflowing it, and the right padding (the 1.5rem collapse button plus a
+   gap) keeps the text clear of the pinned button. */
 .debug-panel__status {
   display: flex;
   align-items: center;
   gap: 0.4rem;
   margin: 0;
-  white-space: nowrap;
+  padding-right: 1.75rem;
+  white-space: normal;
 }
 
 .status-dot {

@@ -104,6 +104,28 @@ function countOffline(positions: TramPosition[]): number {
 const METRO_CHIP_SHORT = "Metro";
 const METRO_CHIP_TITLE = "HSL metro trains (M100/M200/M300)";
 
+/** TV-0032: the status line's per-fleet totals, split by `mode` and nothing
+ * else (one pass): metros are the positions whose mode is "metro", trams are
+ * every other position, so trams + metros is always the snapshot length. No
+ * route-resolution, class or out-of-service predicate applies - a red-dot
+ * tram stays a tram and a red-dot metro train stays a metro here, unlike the
+ * chips below (which break the fleet down and call out the red dots). */
+function countByMode(positions: TramPosition[]): {
+  trams: number;
+  metros: number;
+} {
+  let metros = 0;
+  for (const position of positions) {
+    if (position.mode === "metro") metros += 1;
+  }
+  return { trams: positions.length - metros, metros };
+}
+
+/** TV-0032: "1 tram" / "1 metro"; every other count (0 included) is plural. */
+function countLabel(count: number, singular: string): string {
+  return `${count} ${singular}${count === 1 ? "" : "s"}`;
+}
+
 /** TV-0012: the fleet resolver's model name (the chip's `title` tooltip -
  * the full label, not the chip's short label) plus the chip's short display
  * label per the user's decision (TV-0027). Only the chips use these; the
@@ -155,7 +177,8 @@ function PanelCollapseButton({
 
 /** Compact bottom-left status strip for the live tram data client (TV-0004):
  * a two-row strip while live - the status line (dot, "Live · N trams ·
- * updated HH:MM", minute precision) centered in the first row with the
+ * M metros · updated HH:MM", minute precision; TV-0032: split by vehicle
+ * mode, singular for exactly 1) centered in the first row with the
  * collapse button pinned to its right edge, and the legend chips (swatch +
  * count + short label) on their own row below (TV-0027, the user-chosen
  * option B). Loading and connecting keep the strip's shape with progress
@@ -220,19 +243,22 @@ export function TramStatusPanel({
   // keyboard- and screen-reader-operable control while collapsed
   // (aria-expanded false, the state in its label); the expanded strip is
   // unmounted, so nothing hidden lingers in the accessibility tree. While
-  // the client is live the pill shows the live tram count - the one thing
-  // the strip surfaces at a glance - updating with every snapshot because
-  // this component re-renders on each one; the expand chevron shows while
+  // the client is live the pill shows the live tram count (TV-0032: trams
+  // only, the first number of the expanded line; its aria-label states the
+  // metro count too) - the one thing the strip surfaces at a glance -
+  // updating with every snapshot because this component re-renders on each
+  // one; the expand chevron shows while
   // loading, connecting, or errored (live-verified 2026-10-08: count pill
   // while live, chevron pill on the error variant).
   if (collapsed) {
-    const liveCount =
+    const liveCounts =
       trams.error === null && trams.status === "live"
-        ? trams.positions.length
+        ? countByMode(trams.positions)
         : null;
+    const liveCount = liveCounts !== null ? liveCounts.trams : null;
     const label =
-      liveCount !== null
-        ? `Show the live tram status strip, ${liveCount} trams`
+      liveCounts !== null
+        ? `Show the live tram status strip, ${countLabel(liveCounts.trams, "tram")}, ${countLabel(liveCounts.metros, "metro")}`
         : trams.error !== null
           ? "Show the tram data error strip"
           : "Show the tram status strip";
@@ -328,6 +354,7 @@ export function TramStatusPanel({
   const counts = countByCategory(trams.positions);
   const offlineCount = countOffline(trams.positions);
   const metroCount = countMetroPositions(trams.positions);
+  const fleetCounts = countByMode(trams.positions);
   const sparakoffCount = trams.positions.reduce(
     (n, position) => (isSparakoffBarTram(position) ? n + 1 : n),
     0,
@@ -344,7 +371,8 @@ export function TramStatusPanel({
         <div className="debug-panel__row">
           <p className="debug-panel__status">
             <span className="status-dot" aria-hidden="true" />
-            Live &middot; {trams.positions.length} trams
+            Live &middot; {countLabel(fleetCounts.trams, "tram")} &middot;{" "}
+            {countLabel(fleetCounts.metros, "metro")}
             {trams.updatedAt !== null && (
               <>
                 {" "}
@@ -432,8 +460,9 @@ export function TramStatusPanel({
             chip carries its live count - countByCategory excludes the
             red-dot trams (routeShortName null, minus the SpåraKoff
             exception which never shows the dot), so the chips partition
-            the snapshot: the status line's total equals the sum of the
-            category counts + this count + the SpåraKoff count (0 or 1).
+            the snapshot: the sum of the category counts + the Metro count +
+            this count + the SpåraKoff count (0 or 1) equals the status
+            line's trams + metros (TV-0032: counted by mode, not by chip).
             TV-0029: the count spans both modes - every vehicle the marker
             layer renders the red dot for, through the one shared predicate
             (isVehicleOutOfService): unresolved routes of both modes, plus
