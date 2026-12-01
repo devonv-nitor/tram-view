@@ -194,8 +194,9 @@ the map, above the attribution band, reports the state of the data client:
 - "Loading tram line metadata..." while the keyed GraphQL query runs;
 - "Connecting to the tram position stream..." while the MQTT subscription
   comes up;
-- once live, a status line with the number of trams currently tracked and
-  the time of the last update (minute precision), plus the tram rolling
+- once live, a status line with the number of trams and the number of
+  metro trains currently tracked (split by vehicle mode, TV-0032) and the
+  time of the last update (minute precision), plus the tram rolling
   stock legend (`src/lib/fleet.ts`) as inline chips on a second row, one
   chip per present category with a count of the trams of that type
   currently in the snapshot (TV-0012), the Unknown type chip only while an
@@ -207,7 +208,7 @@ the map, above the attribution band, reports the state of the data client:
   both modes
   (TV-0011; TV-0027: the chip carries its live count - the out-of-service
   vehicles are excluded from the category chips and the Metro chip, so the
-  status line's total
+  status line's trams + metros
   equals the sum of the category counts + the Not-in-service count + the
   SpåraKoff count + the Metro count). The chips show short labels (MLNRV,
   Artic, X54, Metro, Unknown, SpåraKoff, Not in service); the full
@@ -231,8 +232,8 @@ TV-0015: the strip is collapsible with one click/tap. The collapse button
 pinned to the status row's right edge folds it to a small pill pinned to
 the same bottom-left spot; one click/tap (on the row's collapse button
 when expanded, on the pill when collapsed) restores it. While the client
-is live the pill shows the live tram count as a compact glanceable
-indicator; while loading, connecting, or errored it shows an expand
+is live the pill shows the live tram count (trams only; the metro count
+is in its aria-label) as a compact glanceable indicator; while loading, connecting, or errored it shows an expand
 chevron. While collapsed the strip content is unmounted - removed from
 the accessibility tree - and the pill itself is the keyboard- and
 screen-reader-operable control (`aria-expanded` on both affordances, the
