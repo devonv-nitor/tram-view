@@ -283,3 +283,31 @@ The user's answers to the three questions the task posed (2026-09-28):
 - **Revisit** if the payload or point count grows enough to cost pan/zoom
   smoothness, if the casing has to be dropped, or if a key-free live source with
   published terms and a documented licence appears.
+
+## Amendment: stop dots
+
+- **Status:** Accepted (2026-12-01, user decision); implemented by TV-0031.
+- **Decides:** that the map page draws a small non-interactive dot at every
+  tram and metro stop, from which data, at which zoom, and under which toggle.
+- **Refines, does not replace, the overlay amendment above:** the dots are a
+  second pane of the same overlay, riding its one per-session request.
+- **Affects:** `src/map/StopDotsLayer.ts`, `src/map/TramLineOverlay.ts`,
+  `src/map/constants.ts`, `src/lib/digitransit.ts`, `Docs/digitransit.md`.
+
+### Decision
+
+The user's three decisions (2026-12-01):
+
+1. **Scope:** the stops of every route the overlay already draws - tram and
+   metro. A stop served by metro routes only is a metro dot; every other stop
+   is a tram dot.
+2. **Zoom:** dots show from zoom 15 up and are not drawn below it.
+3. **Toggle:** the dots ride the existing `TO` button; no new UI.
+
+One dot per stop, deduplicated by `gtfsId` only - never by name, rounded
+coordinates, or distance - so the two platforms of a stop pair across a street
+are two dots. The data is each pattern's `stops { gtfsId lat lon }` in the
+existing geometry query (no second request); the dots are non-interactive and
+sit in their own pane between the lines pane (350) and the marker pane (600).
+Look, radii, zoom floor and pane order are stated in `src/map/constants.ts`
+and the layer's header comment in `src/map/StopDotsLayer.ts`.

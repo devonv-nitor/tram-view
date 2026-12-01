@@ -664,6 +664,9 @@ export function loadRouteStopNames(
  * [TRAM, SUBWAY] so the metro corridors ride the same one per-session
  * request (no second geometry query) and draw in the same pane with the
  * metro color (TramLineOverlay keys the color off the route's mode).
+ * TV-0031: each pattern also carries its `stops { gtfsId lat lon }` (+13%
+ * payload), so the stop dots (src/map/StopDotsLayer.ts) ride the same one
+ * per-session request - no second stops query.
  */
 const TRAM_NETWORK_GEOMETRY_QUERY = `
   query TramNetworkGeometry {
@@ -674,6 +677,11 @@ const TRAM_NETWORK_GEOMETRY_QUERY = `
       patterns {
         directionId
         geometry {
+          lat
+          lon
+        }
+        stops {
+          gtfsId
           lat
           lon
         }
@@ -694,6 +702,11 @@ export interface TramPatternGeometry {
    * encoded polyline. Empty when the API returned no coordinates for the
    * pattern. */
   coordinates: { lat: number; lon: number }[];
+  /** TV-0031: the pattern's stops as the API reports them (id and position
+   * only). Deduplicated across patterns and routes by `gtfsId` by the stop
+   * dots layer, not here; entries whose `lat`/`lon` is not a number are
+   * dropped (they cannot be placed on the map). */
+  stops: { gtfsId: string; lat: number; lon: number }[];
 }
 
 /** One tram route's drawable patterns: the route identity (the per-pattern
@@ -718,6 +731,7 @@ interface TramNetworkGeometryData {
     patterns: {
       directionId: number;
       geometry: { lat: number; lon: number }[] | null;
+      stops: { gtfsId: string; lat: number; lon: number }[] | null;
     }[];
   }[];
 }
@@ -763,6 +777,9 @@ async function fetchTramNetworkGeometry(
         (coordinate) =>
           typeof coordinate.lat === "number" &&
           typeof coordinate.lon === "number",
+      ),
+      stops: (pattern.stops ?? []).filter(
+        (stop) => typeof stop.lat === "number" && typeof stop.lon === "number",
       ),
     })),
   }));

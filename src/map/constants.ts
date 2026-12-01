@@ -130,3 +130,40 @@ export function tramLineWidths(zoom: number): {
   const last = TRAM_LINE_WIDTHS[TRAM_LINE_WIDTHS.length - 1];
   return { casing: last.casing, line: last.line };
 }
+
+/**
+ * TV-0031 (ADR-0001 stop-dots amendment): the stop dots' own Leaflet pane,
+ * above the overlay lines pane (350) and below the marker pane (600), so
+ * markers, popups, the status strip and the toggles stay on top and
+ * clickable. Pointer-transparent like the lines pane.
+ */
+export const STOP_DOTS_PANE = "tramStopDots";
+export const STOP_DOTS_PANE_Z_INDEX = 360;
+
+/** Dots are not drawn below this zoom (user decision 2026-12-01): at the
+ * default zoom most across-the-street stop pairs would merge into one blob. */
+export const STOP_DOTS_MIN_ZOOM = 15;
+
+/** Stop dot fill (white) and ring width in px; the ring color is the line
+ * color of the stop's mode (TRAM_LINE_COLOR / METRO_LINE_COLOR). */
+export const STOP_DOT_FILL_COLOR = "#FFFFFF";
+export const STOP_DOT_RING_WEIGHT = 1.5;
+
+/** TV-0031: the stop dot radius in px per zoom level, z15 up (the floor).
+ * Starting values the user judges on the dev server; changing them is a
+ * one-line edit here. Zooms above the last entry use the last radius. */
+const STOP_DOT_RADII: readonly { maxZoom: number; radius: number }[] = [
+  { maxZoom: 15, radius: 3 },
+  { maxZoom: 16, radius: 3.5 },
+  { maxZoom: 17, radius: 4 },
+  { maxZoom: 18, radius: 4.5 },
+  { maxZoom: 19, radius: 5 },
+];
+
+/** The stop dot radius at one zoom level. */
+export function stopDotRadius(zoom: number): number {
+  for (const entry of STOP_DOT_RADII) {
+    if (zoom <= entry.maxZoom) return entry.radius;
+  }
+  return STOP_DOT_RADII[STOP_DOT_RADII.length - 1].radius;
+}

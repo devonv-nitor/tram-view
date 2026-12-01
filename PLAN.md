@@ -9,7 +9,7 @@ providing an at-a-glance view of the state of the tram system.
 
 | Task | Deliverable |
 | ---- | ----------- |
-| [TV-0031](Tasks/TV-0031-stop-dots.md) | READY - A small non-interactive dot at every tram and metro stop (one per `gtfsId`, from z15 up, riding the `TO` toggle; design settled with the user 2026-12-01) |
+| [TV-0031](Tasks/TV-0031-stop-dots.md) | REVIEW (PASS) - A small non-interactive dot at every tram and metro stop (one per `gtfsId`, from z15 up, riding the `TO` toggle; design settled with the user 2026-12-01) |
 
 
 ## Completed work
