@@ -7,8 +7,9 @@ providing an at-a-glance view of the state of the tram system.
 
 ## Open work
 
-No open tasks - the backlog is empty. New work is defined from
-[Tasks/_template.md](Tasks/_template.md) when the next request arrives.
+| Task | Deliverable |
+| ---- | ----------- |
+| [TV-0031](Tasks/TV-0031-stop-dots.md) | READY - A small non-interactive dot at every tram and metro stop (one per `gtfsId`, from z15 up, riding the `TO` toggle; design settled with the user 2026-12-01) |
 
 
 ## Completed work
