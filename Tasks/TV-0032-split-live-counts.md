@@ -1,6 +1,6 @@
 ---
 id: TV-0032
-status: READY
+status: REVIEW
 owner: agent
 gatekeeper: human
 required_approvals: []

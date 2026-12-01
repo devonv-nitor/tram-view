@@ -9,7 +9,7 @@ providing an at-a-glance view of the state of the tram system.
 
 | Task | Deliverable |
 | ---- | ----------- |
-| [TV-0032](Tasks/TV-0032-split-live-counts.md) | READY - The status strip's top line splits its live count into `N trams · M metros` (counted by vehicle mode); the collapsed pill shows the tram count (design settled with the user 2026-12-01) |
+| [TV-0032](Tasks/TV-0032-split-live-counts.md) | REVIEW - The status strip's top line splits its live count into `N trams · M metros` (counted by vehicle mode); the collapsed pill shows the tram count (design settled with the user 2026-12-01) |
 
 
 ## Completed work
