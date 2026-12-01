@@ -61,8 +61,8 @@ export class TramLineOverlay {
   private disposed = false;
 
   constructor(private readonly map: L.Map) {
-    // Created after the lines pane so the stop dots' pane (360) is also later
-    // in the DOM; the z-indexes alone fix the stacking.
+    // The stop dots' pane (360) and the lines' pane (350) are stacked by
+    // their z-indexes alone, not by DOM order.
     this.stopDots = new StopDotsLayer(map);
     // The overlay's own pane, between the tile pane (200) and the marker
     // pane (600): above the basemap, below the markers. Non-interactive and
