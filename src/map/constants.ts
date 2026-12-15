@@ -16,7 +16,6 @@ export const DEFAULT_MAP_ZOOM = 13;
 export const MIN_MAP_ZOOM = 11;
 
 const HEATMAP_DETAIL_ZOOM = 14;
-const HEATMAP_OVERVIEW_RADIUS_PX = 84;
 const HEATMAP_DETAIL_RADIUS_M = 250;
 
 /** CSS pixel radius: preserve the geographic footprint up close, but
@@ -27,13 +26,12 @@ export function heatmapRadiusPx(zoom: number, latitude: number): number {
     2 ** (Math.max(zoom, HEATMAP_DETAIL_ZOOM) + 8);
   const detailPx = HEATMAP_DETAIL_RADIUS_M / metersPerPixel;
   if (zoom >= HEATMAP_DETAIL_ZOOM) return detailPx;
-  const fraction =
-    (Math.max(zoom, MIN_MAP_ZOOM) - MIN_MAP_ZOOM) /
-    (HEATMAP_DETAIL_ZOOM - MIN_MAP_ZOOM);
-  return (
-    HEATMAP_OVERVIEW_RADIUS_PX +
-    fraction * (detailPx - HEATMAP_OVERVIEW_RADIUS_PX)
-  );
+  // Keep the accepted z13 footprint from the initial 84 px -> detail
+  // ramp, but limit overlap at the two wider network views.
+  const radius13 = (84 + 2 * detailPx) / 3;
+  if (zoom >= 13) return radius13 + (zoom - 13) * (detailPx - radius13);
+  if (zoom >= 12) return 60 + (zoom - 12) * (radius13 - 60);
+  return 36 + Math.max(0, zoom - 11) * (60 - 36);
 }
 
 /**

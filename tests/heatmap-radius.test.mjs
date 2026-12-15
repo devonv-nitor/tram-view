@@ -2,12 +2,16 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { heatmapRadiusPx } from "../src/map/constants.ts";
 
-test("overview halos taper in screen space toward the detailed footprint", () => {
+test("widest views limit overlap without changing the accepted z13+ ramp", () => {
   const radius = (zoom) => heatmapRadiusPx(zoom, 60.1706);
-  assert.equal(radius(11), 84);
-  assert.ok(radius(11) > radius(12) && radius(12) > radius(13));
-  assert.ok(radius(13) > radius(14));
-  assert.ok(Math.abs(radius(12.5) - (84 + radius(14)) / 2) < 1e-8);
+  assert.equal(radius(11), 36);
+  assert.equal(radius(11.5), 48);
+  assert.equal(radius(12), 60);
+  assert.equal(radius(12.5), (60 + radius(13)) / 2);
+  for (const zoom of [13, 13.5]) {
+    const previous = 84 + ((zoom - 11) / 3) * (radius(14) - 84);
+    assert.ok(Math.abs(radius(zoom) - previous) < 1e-8);
+  }
 });
 
 test("detail zooms retain the projected 250 metre radius", () => {
