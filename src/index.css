@@ -48,6 +48,31 @@
 
 body {
   margin: 0;
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+
+.standalone-top-edge {
+  display: none;
+}
+
+/* A fixed opaque surface gives installed iOS WebKit a status-bar color
+   to sample. Safe-area padding alone doesn't suppress its scroll-edge blur. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) and (pointer: coarse) {
+    body {
+      --safe-top: max(12px, env(safe-area-inset-top, 0px));
+    }
+
+    .standalone-top-edge {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      height: var(--safe-top);
+      background: #000;
+      z-index: 1;
+      pointer-events: none;
+    }
+  }
 }
 
 #root {
@@ -56,7 +81,6 @@ body {
   width: 100%;
   height: 100vh;
   height: 100dvh;
-  --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);

@@ -7,7 +7,7 @@ providing an at-a-glance view of the state of the tram system.
 
 ## Open work
 
-No open tasks. New work is defined from [Tasks/_template.md](Tasks/_template.md).
+- [TV-0038](Tasks/TV-0038-standalone-top-edge.md) - REVIEW: give the iPhone Home Screen app a solid top edge.
 
 ## Completed work
 
