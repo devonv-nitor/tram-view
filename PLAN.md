@@ -7,7 +7,7 @@ providing an at-a-glance view of the state of the tram system.
 
 ## Open work
 
-- [TV-0034](Tasks/TV-0034-map-control-strip.md) - IN_PROGRESS: horizontal
+- [TV-0034](Tasks/TV-0034-map-control-strip.md) - REVIEW: horizontal
   map controls, attached status panel and a Metro visibility toggle.
 
 ## Completed work
