@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useState, type ReactNode } from "react";
 import type { TramPosition } from "../lib/digitransit.ts";
 import type { TramPositionsState } from "../hooks/useTramPositions";
 import {
@@ -148,202 +142,78 @@ const CATEGORY_CHIP_LABELS: Record<
 const OFFLINE_CHIP_SHORT = "Not in service";
 const OFFLINE_CHIP_TITLE = "Not in service (shunting/testing)";
 
-/** TV-0027: the one-click collapse affordance, absolutely pinned to the
- * status row's right edge - a click, tap, or Enter/Space collapses the
- * strip to the bottom-left pill. aria-expanded is true: the strip this
- * control toggles is currently expanded. The chevron is drawn in CSS
- * (aria-hidden), not a text or emoji glyph, so it renders identically on
- * every platform. */
-function PanelCollapseButton({
-  buttonRef,
-  onCollapse,
-}: {
-  buttonRef: RefObject<HTMLButtonElement | null>;
-  onCollapse: () => void;
-}) {
-  return (
-    <button
-      ref={buttonRef}
-      type="button"
-      className="debug-panel__collapse"
-      aria-expanded={true}
-      aria-label="Collapse the tram status strip"
-      onClick={onCollapse}
-    >
-      <span className="debug-panel__collapse-chevron" aria-hidden="true" />
-    </button>
-  );
-}
-
-/** Compact bottom-left status strip for the live tram data client (TV-0004):
- * a two-row strip while live - the status line (dot, "Live · N trams ·
- * M metros · updated HH:MM", minute precision; TV-0032: split by vehicle
- * mode, singular for exactly 1) centered in the first row with the
- * collapse button pinned to its right edge, and the legend chips (swatch +
- * count + short label) on their own row below (TV-0027, the user-chosen
- * option B). Loading and connecting keep the strip's shape with progress
- * text; errors get the red-bordered variant with the full message wrapped
- * inside the strip. While live the chips show the color legend for the tram
- * rolling stock categories (TV-0009), each with its live count of trams
- * currently in the snapshot (TV-0012; TV-0027 review round: out-of-service
- * trams are excluded from the category counts and have their own counted
- * chip, so the chips partition the snapshot with no double-count), the
- * SpåraKoff chip only while car #175 reports (TV-0013 - hidden entirely when
- * absent, never a zero-count row), and the counted red not-in-service dot
- * chip for out-of-service trams (TV-0011). Tram positions themselves render
- * as map markers (TV-0005).
- * TV-0027 stacking (measured in Chrome 155): the strip is z-index 640 -
- * above the map pane's tier in the root stacking context (.leaflet-map-pane
- * carries a transform, so it is its own stacking context and its internal
- * pane z-indexes - marker 600, tooltip 650, popup 700 - order only inside
- * it), so the strip covers map content in its own corner including a popup
- * that overlaps its band; Leaflet's autoPan keeps a naturally-anchored
- * popup clear of the strip. A popup guaranteed above the strip needs the
- * popup rendered outside the map pane's subtree (MapView/TramMarkers
- * change; recorded as the task's STOP-DECISION). TV-0015: the
- * strip is collapsible - one click/tap on the row's collapse button folds
- * it to the count pill (same anchor, one shared rule in index.css), one
- * click/tap on the pill restores it; the state is per-session component
- * state, expanded on every load, never persisted. The strip's chips are a
- * real <ul> (role list) so the legend's aria-label is announced. */
 export function TramStatusPanel({
   trams,
   toggles,
 }: {
   trams: TramPositionsState;
-  /** TV-0019 req 9: the layer toggles, rendered inside this panel's
-   * anchored column above the pill/strip - MapPage owns their state and
-   * passes the already-built element; this component owns only the
-   * anchor, so the buttons ride the strip's height as it expands and
-   * collapses. */
-  toggles?: ReactNode;
+  toggles: ReactNode;
 }) {
-  // TV-0015: per-session collapse state - the strip is expanded on every
-  // load and never persisted (no localStorage).
-  const [collapsed, setCollapsed] = useState(false);
-  const expandRef = useRef<HTMLButtonElement | null>(null);
-  const collapseRef = useRef<HTMLButtonElement | null>(null);
-
-  // TV-0015: the focused toggle unmounts on collapse (the row's button) and
-  // on expand (the pill), which would drop keyboard focus to <body>. Move
-  // focus to the other affordance once the DOM has swapped. Comparing
-  // against the previous state (instead of a mounted flag) keeps
-  // StrictMode's double effect pass from stealing focus on page load.
-  const prevCollapsed = useRef<boolean | null>(null);
-  useEffect(() => {
-    const wasCollapsed = prevCollapsed.current;
-    prevCollapsed.current = collapsed;
-    if (wasCollapsed === null || wasCollapsed === collapsed) return;
-    (collapsed ? expandRef : collapseRef).current?.focus();
-  }, [collapsed]);
-
-  // TV-0015/TV-0027: the collapsed pill - the strip's collapsed
-  // representation, pinned to the same bottom-left spot as the expanded
-  // strip (one shared anchor in index.css) and a real button - the
-  // keyboard- and screen-reader-operable control while collapsed
-  // (aria-expanded false, the state in its label); the expanded strip is
-  // unmounted, so nothing hidden lingers in the accessibility tree. While
-  // the client is live the pill shows the live tram count (TV-0032: trams
-  // only, the first number of the expanded line; its aria-label states the
-  // metro count too) - the one thing the strip surfaces at a glance -
-  // updating with every snapshot because this component re-renders on each
-  // one; the expand chevron shows while
-  // loading, connecting, or errored (live-verified 2026-10-08: count pill
-  // while live, chevron pill on the error variant).
-  if (collapsed) {
-    const liveCounts =
-      trams.error === null && trams.status === "live"
-        ? countByMode(trams.positions)
-        : null;
-    const liveCount = liveCounts !== null ? liveCounts.trams : null;
-    const label =
-      liveCounts !== null
-        ? `Show the live tram status strip, ${countLabel(liveCounts.trams, "tram")}, ${countLabel(liveCounts.metros, "metro")}`
-        : trams.error !== null
-          ? "Show the tram data error strip"
-          : "Show the tram status strip";
-    return (
-      <div className="strip-column">
-        {toggles}
-        <button
-          ref={expandRef}
-          type="button"
-          className="debug-panel-toggle"
-          aria-expanded={false}
-          aria-label={label}
-          onClick={() => setCollapsed(false)}
-        >
-          {liveCount !== null ? (
+  const [expanded, setExpanded] = useState(false);
+  const live = trams.error === null && trams.status === "live";
+  const fleetCounts = countByMode(trams.positions);
+  const statusLabel =
+    trams.error !== null
+      ? "Tram data error"
+      : live
+        ? `Live tram status, ${countLabel(fleetCounts.trams, "tram")}, ${countLabel(fleetCounts.metros, "metro")}`
+        : "Tram data status";
+  return (
+    <div className="map-controls" role="group" aria-label="Map controls">
+      <button
+        type="button"
+        className="debug-panel-toggle"
+        aria-expanded={expanded}
+        aria-controls="fleet-panel"
+        aria-label={statusLabel}
+        onClick={() => setExpanded((open) => !open)}
+      >
+        {live ? (
+          <>
+            <span className="status-dot" aria-hidden="true" />
+            {fleetCounts.trams}
+          </>
+        ) : (
+          <span className="debug-panel-toggle__chevron" aria-hidden="true" />
+        )}
+      </button>
+      <section
+        id="fleet-panel"
+        aria-label="Fleet status"
+        aria-live="polite"
+        hidden={!expanded}
+        className={`debug-panel${trams.error !== null ? " debug-panel--error" : ""}`}
+      >
+        {expanded &&
+          (trams.error !== null ? (
             <>
-              <span className="debug-panel-toggle__dot" aria-hidden="true" />
-              <span className="debug-panel-toggle__count">{liveCount}</span>
+              <h2 className="debug-panel__heading">Tram data error</h2>
+              <p className="debug-panel__error-message">
+                {trams.error.message}
+              </p>
             </>
+          ) : live ? (
+            <LiveStatus trams={trams} fleetCounts={fleetCounts} />
           ) : (
-            <span className="debug-panel-toggle__chevron" aria-hidden="true" />
-          )}
-        </button>
-      </div>
-    );
-  }
-
-  if (trams.error !== null) {
-    return (
-      <div className="strip-column">
-        {toggles}
-        <section aria-live="polite" className="debug-panel debug-panel--error">
-          <div className="debug-panel__row">
-            <h2 className="debug-panel__heading">Tram data error</h2>
-            <PanelCollapseButton
-              buttonRef={collapseRef}
-              onCollapse={() => setCollapsed(true)}
-            />
-          </div>
-          <div className="debug-panel__row debug-panel__row--wrap">
-            <p className="debug-panel__error-message">{trams.error.message}</p>
-          </div>
-        </section>
-      </div>
-    );
-  }
-
-  if (trams.status === "loading") {
-    return (
-      <div className="strip-column">
-        {toggles}
-        <section aria-live="polite" className="debug-panel">
-          <div className="debug-panel__row">
             <p className="debug-panel__progress">
-              Loading tram line metadata...
+              {trams.status === "loading"
+                ? "Loading tram line metadata..."
+                : "Connecting to the tram position stream..."}
             </p>
-            <PanelCollapseButton
-              buttonRef={collapseRef}
-              onCollapse={() => setCollapsed(true)}
-            />
-          </div>
-        </section>
-      </div>
-    );
-  }
+          ))}
+      </section>
+      {toggles}
+    </div>
+  );
+}
 
-  if (trams.status === "connecting") {
-    return (
-      <div className="strip-column">
-        {toggles}
-        <section aria-live="polite" className="debug-panel">
-          <div className="debug-panel__row">
-            <p className="debug-panel__progress">
-              Connecting to the tram position stream...
-            </p>
-            <PanelCollapseButton
-              buttonRef={collapseRef}
-              onCollapse={() => setCollapsed(true)}
-            />
-          </div>
-        </section>
-      </div>
-    );
-  }
-
+function LiveStatus({
+  trams,
+  fleetCounts,
+}: {
+  trams: TramPositionsState;
+  fleetCounts: ReturnType<typeof countByMode>;
+}) {
   // One live count per category for this render (TV-0012); computed once,
   // not per chip. TV-0013: the SpåraKoff bar tram is counted separately -
   // the snapshot dedups per vehicle, so this is 0 or 1, and the chip below
@@ -354,91 +224,77 @@ export function TramStatusPanel({
   const counts = countByCategory(trams.positions);
   const offlineCount = countOffline(trams.positions);
   const metroCount = countMetroPositions(trams.positions);
-  const fleetCounts = countByMode(trams.positions);
   const sparakoffCount = trams.positions.reduce(
     (n, position) => (isSparakoffBarTram(position) ? n + 1 : n),
     0,
   );
 
   return (
-    <div className="strip-column">
-      {toggles}
-      <section
-        aria-live="polite"
-        className="debug-panel"
-        aria-label="Live tram data status"
-      >
-        <div className="debug-panel__row">
-          <p className="debug-panel__status">
-            <span className="status-dot" aria-hidden="true" />
-            Live &middot; {countLabel(fleetCounts.trams, "tram")} &middot;{" "}
-            {countLabel(fleetCounts.metros, "metro")}
-            {trams.updatedAt !== null && (
-              <>
-                {" "}
-                &middot;{" "}
-                <span className="debug-panel__time">
-                  updated{" "}
-                  {trams.updatedAt.toLocaleTimeString("en-GB", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </span>
-              </>
-            )}
-          </p>
-          <PanelCollapseButton
-            buttonRef={collapseRef}
-            onCollapse={() => setCollapsed(true)}
-          />
-        </div>
-        <ul
-          className="debug-panel__chips"
-          aria-label="Tram marker color legend"
-        >
-          {TRAM_CATEGORY_LEGEND.map((category) => {
-            // TV-0014: the Unknown chip renders only while an unknown
-            // vehicle number is in the current snapshot - never a zero-count
-            // row, the same conditional pattern as the SpåraKoff chip below.
-            // The known category chips always render, with their live count.
-            if (category.category === "UNKNOWN" && counts.UNKNOWN === 0) {
-              return null;
-            }
-            const chip = CATEGORY_CHIP_LABELS[category.category];
-            return (
-              <li
-                key={category.category}
-                className={`debug-panel__chip debug-panel__chip--${category.category.toLowerCase()}`}
-                title={chip.title}
-              >
-                <span className="debug-panel__chip-swatch" aria-hidden="true" />
-                {/* TV-0012: live count of trams of this type in the current
+    <>
+      <div className="debug-panel__row">
+        <p className="debug-panel__status">
+          <span className="status-dot" aria-hidden="true" />
+          Live &middot; {countLabel(fleetCounts.trams, "tram")} &middot;{" "}
+          {countLabel(fleetCounts.metros, "metro")}
+          {trams.updatedAt !== null && (
+            <>
+              {" "}
+              &middot;{" "}
+              <span className="debug-panel__time">
+                updated{" "}
+                {trams.updatedAt.toLocaleTimeString("en-GB", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
+            </>
+          )}
+        </p>
+      </div>
+      <ul className="debug-panel__chips" aria-label="Tram marker color legend">
+        {TRAM_CATEGORY_LEGEND.map((category) => {
+          // TV-0014: the Unknown chip renders only while an unknown
+          // vehicle number is in the current snapshot - never a zero-count
+          // row, the same conditional pattern as the SpåraKoff chip below.
+          // The known category chips always render, with their live count.
+          if (category.category === "UNKNOWN" && counts.UNKNOWN === 0) {
+            return null;
+          }
+          const chip = CATEGORY_CHIP_LABELS[category.category];
+          return (
+            <li
+              key={category.category}
+              className={`debug-panel__chip debug-panel__chip--${category.category.toLowerCase()}`}
+              title={chip.title}
+            >
+              <span className="debug-panel__chip-swatch" aria-hidden="true" />
+              {/* TV-0012: live count of trams of this type in the current
                   snapshot; the chip's short label carries no count and no
                   category letter (TV-0014). */}
-                <span className="debug-panel__chip-count">
-                  {counts[category.category]}
-                </span>
-                <span className="debug-panel__chip-label">{chip.short}</span>
-              </li>
-            );
-          })}
-          {/* TV-0013: the SpåraKoff bar tram has its own chip while car #175
+              <span className="debug-panel__chip-count">
+                {counts[category.category]}
+              </span>
+              <span className="debug-panel__chip-label">{chip.short}</span>
+            </li>
+          );
+        })}
+        {/* TV-0013: the SpåraKoff bar tram has its own chip while car #175
             is in the current snapshot, in the TV-0012 format; it disappears
             entirely with the car - never a zero-count row. It sits with the
             type chips, before the out-of-service state chip. */}
-          {sparakoffCount > 0 && (
-            <li
-              className="debug-panel__chip debug-panel__chip--sparakoff"
-              title={`${SPARAKOFF_LEGEND_LABEL} (bar tram)`}
-            >
-              <span className="debug-panel__chip-swatch" aria-hidden="true" />
-              <span className="debug-panel__chip-count">{sparakoffCount}</span>
-              <span className="debug-panel__chip-label">
-                {SPARAKOFF_LEGEND_LABEL}
-              </span>
-            </li>
-          )}
-          {/* TV-0029: the always-on Metro chip, after the tram category
+        {sparakoffCount > 0 && (
+          <li
+            className="debug-panel__chip debug-panel__chip--sparakoff"
+            title={`${SPARAKOFF_LEGEND_LABEL} (bar tram)`}
+          >
+            <span className="debug-panel__chip-swatch" aria-hidden="true" />
+            <span className="debug-panel__chip-count">{sparakoffCount}</span>
+            <span className="debug-panel__chip-label">
+              {SPARAKOFF_LEGEND_LABEL}
+            </span>
+          </li>
+        )}
+        {/* TV-0029: the always-on Metro chip, after the tram category
             chips (and the conditional SpåraKoff chip) and before
             Not-in-service: one chip for all metro classes (they are not
             color-coded, so one counted chip - no per-class noise). The
@@ -446,15 +302,15 @@ export function TramStatusPanel({
             routes and unknown-class metro tally into Not-in-service below
             (that chip counts every red dot on the map), so the chips still
             partition the snapshot. */}
-          <li
-            className="debug-panel__chip debug-panel__chip--metro"
-            title={METRO_CHIP_TITLE}
-          >
-            <span className="debug-panel__chip-swatch" aria-hidden="true" />
-            <span className="debug-panel__chip-count">{metroCount}</span>
-            <span className="debug-panel__chip-label">{METRO_CHIP_SHORT}</span>
-          </li>
-          {/* TV-0011: out-of-service vehicles keep their body color and
+        <li
+          className="debug-panel__chip debug-panel__chip--metro"
+          title={METRO_CHIP_TITLE}
+        >
+          <span className="debug-panel__chip-swatch" aria-hidden="true" />
+          <span className="debug-panel__chip-count">{metroCount}</span>
+          <span className="debug-panel__chip-label">{METRO_CHIP_SHORT}</span>
+        </li>
+        {/* TV-0011: out-of-service vehicles keep their body color and
             replace the line number with a red dot - not a vehicle type, so
             it sits after the category chips. TV-0027 review round: the
             chip carries its live count - countByCategory excludes the
@@ -468,18 +324,15 @@ export function TramStatusPanel({
             (isVehicleOutOfService): unresolved routes of both modes, plus
             metro vehicles of unknown class. The mockup's count 3 is that
             live number, not a constant. */}
-          <li
-            className="debug-panel__chip debug-panel__chip--offline"
-            title={OFFLINE_CHIP_TITLE}
-          >
-            <span className="debug-panel__chip-swatch" aria-hidden="true" />
-            <span className="debug-panel__chip-count">{offlineCount}</span>
-            <span className="debug-panel__chip-label">
-              {OFFLINE_CHIP_SHORT}
-            </span>
-          </li>
-        </ul>
-      </section>
-    </div>
+        <li
+          className="debug-panel__chip debug-panel__chip--offline"
+          title={OFFLINE_CHIP_TITLE}
+        >
+          <span className="debug-panel__chip-swatch" aria-hidden="true" />
+          <span className="debug-panel__chip-count">{offlineCount}</span>
+          <span className="debug-panel__chip-label">{OFFLINE_CHIP_SHORT}</span>
+        </li>
+      </ul>
+    </>
   );
 }

@@ -315,7 +315,7 @@ and the layer's header comment in `src/map/StopDotsLayer.ts`.
 
 ## Amendment: map controls and metro visibility
 
-Accepted 2026-12-15 (user decision, implementation: TV-0034). Put the
+Accepted 2026-12-15 (user decision); implemented by TV-0034. Put the
 count disclosure, Heatmap, Routes and Metro in a single bottom row; start
 with only those pills visible. Open the fleet panel above the count rather
 than displacing the controls.

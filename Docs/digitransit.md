@@ -121,8 +121,8 @@ Routing API (2026-10-12), and what the app does with them:
   partition the snapshot. The punctuality heatmap contributes nothing for
   metro (no `dl` - the explicit mode guard documents it). The tram line
   overlay draws the metro corridors in the same pane with the metro orange
-  under the same white casing; the geometry rides the same one per-session
-  request, widened to `transportModes: [TRAM, SUBWAY]`, and the same `TO`
+  over the same white casing; the geometry rides the same one per-session
+  request, widened to `transportModes: [TRAM, SUBWAY]`, and the same Routes
   toggle hides all route lines.
 - **The vehicle overview serves metro too (amended 2026-10-13, user
   scope expansion - superseding the original tram-only scope).** A metro
@@ -179,7 +179,7 @@ trade-offs are recorded in
 
 ## Verifying the data flow
 
-Run `npm run dev` and open the app. A compact status strip
+Run `npm run dev`, open the app and press the bottom-left count pill. The fleet panel
 (`src/components/TramStatusPanel.tsx`) pinned to the bottom-left corner of
 the map, above the attribution band, reports the state of the data client:
 
@@ -214,32 +214,17 @@ the map, above the attribution band, reports the state of the data client:
   Artic, X54, Metro, Unknown, SpåraKoff, Not in service); the full
   `fleet.ts` model name is on each tram chip's `title` tooltip.
 
-TV-0027: the strip is z-index 640 - above the map pane's tier in the root
-stacking context (.leaflet-map-pane carries a transform, so it is its own
-stacking context and the panes' internal z-indexes - marker 600, tooltip
-650, popup 700 - order only inside it), so the strip covers map content in
-its own corner, an open popup included when one overlaps the strip's band;
-Leaflet's autoPan keeps a naturally-anchored popup clear of the strip. A
-popup guaranteed above the strip needs the popup rendered outside the map
-pane's subtree (a MapView/TramMarkers change - recorded as the TV-0027
-STOP-DECISION for a follow-up). The strip sits at
-`left: 1rem; bottom: 2.25rem`, clear of the attribution band; on narrow
-viewports the chips wrap inside their row and the strip clamps to the
-viewport, so it never overlaps the attribution and never causes horizontal
-scroll.
+The bottom-left controls stay on one row above attribution: count, Heatmap,
+Routes, Metro. The count opens and closes the attached panel without moving
+keyboard focus or the controls. While live it shows the tram count and names
+both fleet totals for assistive technology; otherwise it shows a chevron.
+Each map mount starts with the panel closed and all three layers enabled.
 
-TV-0015: the strip is collapsible with one click/tap. The collapse button
-pinned to the status row's right edge folds it to a small pill pinned to
-the same bottom-left spot; one click/tap (on the row's collapse button
-when expanded, on the pill when collapsed) restores it. While the client
-is live the pill shows the live tram count (trams only; the metro count
-is in its aria-label) as a compact glanceable indicator; while loading, connecting, or errored it shows an expand
-chevron. While collapsed the strip content is unmounted - removed from
-the accessibility tree - and the pill itself is the keyboard- and
-screen-reader-operable control (`aria-expanded` on both affordances, the
-state in the aria-label, and the focus handed to the other affordance on
-every toggle). Collapse state is per-session only: every page load starts
-expanded, nothing is persisted.
+Metro filters only the map: switching it off removes metro markers (and any
+open metro popup), metro lines and casings, and metro-only stops. Shared
+stops still appear as tram stops. Fleet totals and chips continue to count
+the entire feed. The filter neither changes requests nor affects basemap
+artwork, the tram-only heatmap, or the vehicle overview.
 
 TV-0017: `index.html#/vehicle/<oper>/<veh>` is a second page: the
 per-vehicle overview. It is reached from the marker popup's link (and by
@@ -430,7 +415,7 @@ tram (no timetable to deviate from), and |dl| <= 900 s - the user's
 opetusajo filter (2026-10-08): a training/testing run's deviation is noise,
 and a vehicle beyond ±15 min is excluded entirely, not clamped into the
 scale. The layer is user-toggleable since 2026-10-12 (TV-0019 requirement
-9): the map page's `HM` button stops and restarts the rendering — the
+9): the map page's Heatmap button stops and restarts the rendering — the
 canvas is cleared and redraws are skipped while the positions keep flowing
 into the layer, so re-enabling shows the current field — with no new
 request of any kind. It has no legend entry (the ADR-0001 overlay
@@ -514,14 +499,13 @@ carries no service-date or freshness field, so the overlay is as fresh as the
 GTFS the Routing API serves at request time. TV-0019 requirement 9
 (2026-10-12): the overlay is always loaded (the one session-cached request is
 unchanged, regardless of the toggle state) but its visibility is
-user-toggleable - the map page's `TO` button hides the pane in place (the
-polylines stay in the DOM), next to the `HM` button that toggles the
-punctuality heatmap, both above the status strip's pill anchor.
+user-toggleable: Routes hides all app-drawn lines without rebuilding geometry.
+With Routes on, Metro controls whether metro geometry is included.
 
 TV-0031: the same overlay also draws a small non-interactive dot at every tram
 and metro stop (one per stop `gtfsId`, from zoom 15 up, in its own
 `pointer-events: none` pane at z-index 360 above the lines and below the
 markers; `src/map/StopDotsLayer.ts`, decision in the
 [ADR 0001 stop-dots amendment](./ADR/0001-map-library.md#amendment-stop-dots)).
-The stops ride the overlay's one session-cached request, and the `TO` button
+The stops ride the overlay's one session-cached request, and the Routes button
 hides the dots together with the lines.

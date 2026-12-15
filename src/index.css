@@ -79,125 +79,68 @@ body {
   display: block;
 }
 
-/* TV-0027: the status strip and its collapsed pill share one bottom-left
-   anchor - one spot, two states - so the anchor is a single shared rule,
-   as TV-0015 established for the old panel. TV-0019 req 9 (2026-10-12
-   rework): the anchor moved onto the .strip-column wrapper that holds the
-   layer toggles ABOVE the strip/pill; ONLY the column is absolutely
-   positioned - the strip and the pill are its static flow children (their
-   former position/bottom removed), so the buttons ride the strip's height
-   as it expands and collapses instead of the strip pinning itself over
-   them (the shared-absolute version left the strip absolutely positioned
-   within the column, covering the toggles). The strip still sits after
-   <MapView /> in the JSX (App.tsx). The column sits above the map pane's
-   subtree (its stacking context - see the z-index note below) and below
-   the control containers. */
-.strip-column {
+/* Hide SVG paths in place: the pane filter also covers geometry loaded later. */
+.hide-metro .metro-geometry {
+  display: none;
+}
+
+.map-controls {
   position: absolute;
-  left: 1rem;
-  /* TV-0027 (measured in Chrome 141, 1280x800): the attribution band is
-     ~21px tall, so 2.25rem leaves ~15px of map between it and the strip.
-     2.25rem is also the task mockup's value. */
   bottom: 2.25rem;
-  /* TV-0027: the strip sits above the map pane's subtree and below the
-     control containers (1000). MEASURED in Chrome 155 (this app's live DOM):
-     Leaflet's .leaflet-map-pane always carries a transform (its zoom
-     machinery), so it is its own stacking context and the panes' internal
-     z-indexes (marker 600 < tooltip 650 < popup 700) order only INSIDE it.
-     The strip - a sibling of .map-view under .app - competes with the map
-     pane's root-level tier (400): any strip z-index above 400 paints above
-     the whole map subtree (tiles, markers, and popups alike); anything at
-     or below 400 hides the strip under the basemap. 640 keeps the strip
-     above the map (it covers markers in its own corner, as the top-right
-     panel did) - the price is that a popup overlapping the strip's corner
-     band is covered too (Leaflet's autoPan keeps a naturally-anchored popup
-     clear; only a tram driving into the strip's corner with its popup open
-     overlaps, hiding the popup's last rows under the strip). An open popup
-     guaranteed above the strip needs the popup rendered outside the map
-     pane's subtree (a MapView/TramMarkers change) - STOP-DECISION
-     2026-10-08, see Tasks/TV-0027-bottom-status-strip.md's handoff. */
+  left: 0.5rem;
   z-index: 640;
-  /* TV-0019 req 9 rework: the column stacks the toggles above the
-     strip/pill; the column's width is its widest child, and the children
-     align left. */
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
+  gap: 4px;
+  --control-border: color-mix(in srgb, CanvasText 40%, Canvas);
 }
 
-/* TV-0019 req 9 (2026-10-12 rework): the anchored column that stacks the
-   layer toggles above the strip/pill. Only the column is absolutely
-   positioned; the strip and the pill become its static children (their own
-   positioning is removed below), aligned left, with the column's gap
-   giving the pill-to-buttons spacing. The column's width is its widest
-   child; the toggles keep the pill's width (70px) so the corner reads as
-   one column of matching pills. */
-.strip-column {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-}
-
-/* TV-0027: the expanded strip. Two rows - the centered status row and the
-   legend chips - shrink-to-fit, clamped to the viewport so the wrap stays
-   inside the strip and the page never scrolls horizontally. The color
-   scheme is tracked like the old panel: Canvas/CanvasText keep the text
-   readable in dark mode over the always-light tiles. */
 .debug-panel {
-  /* TV-0019 req 9 rework: a static child of .strip-column (the anchor is
-     the column's), so no position/bottom of its own. */
+  position: absolute;
+  bottom: 100%;
+  left: 0;
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  padding: 0.45rem 0.6rem 0.55rem;
-  border: 1px solid #d0d0d8;
-  border-radius: 0.8rem;
-  background: color-mix(in srgb, Canvas 92%, transparent);
-  color: CanvasText;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
   width: max-content;
-  /* The mockup's clamp: the strip never grows past the viewport, so the
-     wrap stays inside the strip and the page never scrolls horizontally;
-     on phones (the overview page's 390 px case) the clamp relaxes so the
-     chips still fit on their row. */
-  max-width: calc(100vw - 12rem);
+  min-width: 100%;
+  max-width: calc(100vw - 1rem);
+  max-height: calc(100dvh - 6rem);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 0.6rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.8rem 0.8rem 0.8rem 0;
+  background: Canvas;
+  color: CanvasText;
   font-size: 12px;
-  line-height: 1;
+  line-height: 1.25;
 }
 
-/* TV-0027, the mockup's phone clamp (max-width 460px): the strip may use
-   nearly the full width so the chips fit; it still clears the attribution
-   vertically (the anchor's bottom offset is unchanged). */
-@media (max-width: 460px) {
-  .debug-panel {
-    max-width: calc(100vw - 4.5rem);
+.debug-panel[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .debug-panel:not([hidden]) {
+    transform-origin: bottom left;
+    animation: fleet-panel-open 160ms ease-out;
+  }
+  @keyframes fleet-panel-open {
+    from {
+      opacity: 0;
+      transform: scaleY(0.85);
+    }
   }
 }
 
-/* Error variant (TV-0004): the red border stays, the heading carries the
-   red so the variant is readable on the strip's Canvas; the message text
-   itself inherits the strip's normal CanvasText so the long reason stays
-   readable, and it wraps within the strip (second line fine - never
-   clipped). */
 .debug-panel--error {
   border-color: light-dark(#b3261e, #f2b8b5);
   color: light-dark(#b3261e, #f2b8b5);
 }
 
-/* TV-0027: both rows keep the strip's shape on every variant. The status
-   row centers its content (the mockup's centered status line) while the
-   collapse button stays pinned to the row's right edge; the chips row
-   starts at the left edge and its chips wrap inside their own row. Rows
-   are content-height (the mockup: the strip is the two rows' height plus
-   padding), so the loading/connecting/error variants keep the same shape. */
 .debug-panel__row {
-  position: relative;
   display: flex;
-  align-items: center;
   justify-content: center;
-  gap: 0.55rem;
 }
 
 .debug-panel__chips {
@@ -213,19 +156,11 @@ body {
   padding: 0;
 }
 
-/* TV-0027: the status line - dot, "Live · N trams · M metros · updated
-   HH:MM" - is centered in the status row; minute precision (not the locale
-   default's seconds) is the mockup's width choice, so the minute cell never
-   breathes a px per second like the TV-0010 panel did. TV-0032: the line
-   grew by the metro count, so it may wrap on a narrow strip instead of
-   overflowing it, and the right padding (the 1.5rem collapse button plus a
-   gap) keeps the text clear of the pinned button. */
 .debug-panel__status {
   display: flex;
   align-items: center;
   gap: 0.4rem;
   margin: 0;
-  padding-right: 1.75rem;
   white-space: normal;
 }
 
@@ -268,7 +203,6 @@ body {
 .debug-panel__progress {
   margin: 0;
   color: color-mix(in srgb, CanvasText 62%, transparent);
-  white-space: nowrap;
 }
 
 /* TV-0027 chips: the legend as inline chips (swatch + count + short
@@ -337,141 +271,62 @@ body {
   color: color-mix(in srgb, CanvasText 62%, transparent);
 }
 
-/* Collapse button (TV-0015, pinned by TV-0027): absolutely pinned to the
-   status row's right edge, 24px round - the WCAG 2.5.8 minimum the mockup
-   sets; the >=40px comfortable target is the collapsed pill below, the
-   primary affordance while collapsed. Transparent on the strip background;
-   the hairline border marks the target. */
-.debug-panel__collapse {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  margin-top: -12px;
-  flex: none;
+.debug-panel-toggle,
+.map-layer-toggle {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  padding: 0;
-  border: 1px solid color-mix(in srgb, CanvasText 25%, transparent);
-  border-radius: 50%;
-  background: none;
-  color: inherit;
+  gap: 4px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--control-border);
+  border-radius: 999px;
+  background: Canvas;
+  color: CanvasText;
+  font:
+    700 13px/1 system-ui,
+    sans-serif;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 18%);
   cursor: pointer;
 }
 
-/* CSS-drawn chevron (TV-0015): a square's right+bottom borders rotated so
-   the corner points down in the expanded status row (collapse) and up on
-   the collapsed pill (expand). Drawn in CSS instead of a text or emoji
-   glyph so it renders identically on every platform. */
-.debug-panel__collapse-chevron,
+.debug-panel-toggle {
+  position: relative;
+  z-index: 1;
+  width: 52px;
+  font-variant-numeric: tabular-nums;
+}
+
+.debug-panel-toggle[aria-expanded="true"] {
+  border-radius: 0 0 18px 18px;
+  border-top-color: Canvas;
+}
+
+/* Bridge the panel's bottom border only across the open count pill. */
+.debug-panel-toggle[aria-expanded="true"]::before {
+  content: "";
+  position: absolute;
+  inset: -2px -1px auto;
+  height: 2px;
+  background: Canvas;
+  border-inline: 1px solid var(--control-border);
+}
+
+.map-controls button:focus-visible {
+  outline: 2px solid Highlight;
+  outline-offset: 2px;
+}
+
 .debug-panel-toggle__chevron {
   width: 7px;
   height: 7px;
   border-right: 2px solid currentColor;
   border-bottom: 2px solid currentColor;
-}
-
-.debug-panel__collapse-chevron {
-  transform: rotate(45deg) translateY(-2px);
-}
-
-.debug-panel-toggle__chevron {
   transform: rotate(-135deg);
 }
 
-/* Collapsed pill (TV-0027): the one-click affordance at the same bottom-
-   left anchor. Nearly-opaque Canvas keeps it color-scheme aware like the
-   strip while letting a hint of the map show through; the soft shadow
-   separates it from the tiles like the markers. Shows the live tram count
-   while the client is live (the TV-0015 worker's choice, restyled per the
-   mockup) - the one thing the strip surfaces at a glance; the expand
-   chevron shows while loading, connecting, or errored. */
-/* TV-0027: the collapsed pill - a static child of .strip-column now (the
-   anchor is the column's); it keeps its own pill look. */
-.debug-panel-toggle {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  width: 70px;
-  height: 36px;
-  padding: 0;
-  padding-left: 1rem;
-  border: 1px solid color-mix(in srgb, CanvasText 40%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, Canvas 92%, transparent);
-  color: CanvasText;
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
-  cursor: pointer;
-}
-
-.debug-panel-toggle__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: light-dark(#137333, #34d399);
-}
-
-.debug-panel-toggle__count {
-  font-variant-numeric: tabular-nums;
-}
-
-.debug-panel-toggle__chevron {
-  /* Muted scheme-aware tone like the strip's other secondary text (the
-     fixed-mockup gray must not survive dark mode). */
-  color: color-mix(in srgb, CanvasText 62%, transparent);
-}
-
-/* TV-0019 requirement 9 (2026-10-12 scope expansion): the layer-visibility
-   toggles - two round buttons in a vertical group directly above the
-   collapsed pill's anchor. The group is plain absolutely-positioned DOM in
-   .app (a sibling of .map-view, like the strip - NOT a Leaflet pane), so it
-   shares the strip's z-index tier: above the map pane's subtree (400), at
-   the strip's 640, below the Leaflet controls (1000). The geometry clears
-   the pill: the pill is 2.5rem tall at bottom 2.25rem (its top at
-   4.75rem), so the group's bottom 5.25rem = 2.25rem + 2.5rem + 0.5rem
-   clears it by the task's small gap, with the same 0.5rem between the two
-   stacked buttons.
-   The button look mirrors the collapsed pill: the same 2.5rem oval
-   (border-radius 50%), the same border/background/shadow recipe, so with
-   the strip collapsed the corner shows three vertically arranged ovals.
-   The color scheme is tracked like the pill (Canvas/CanvasText), and the
-   buttons are fixed against the viewport exactly like the strip - they do
-   not pan or zoom with the map. */
-/* TV-0019 req 9 (2026-10-12 rework): the toggles are a static flow child
-   of .strip-column - the anchor and the stacking are the column's own. */
-.map-layer-toggles {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.map-layer-toggle {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  /* TV-0019 (2026-10-12 user feedback): the same 70px x 36px oval as the
-     collapsed status pill, so the corner reads as one column of matching
-     pills whether the strip is expanded or collapsed. */
-  width: 70px;
-  height: 36px;
-  padding: 0;
-  padding-left: 1rem;
-  border: 1px solid color-mix(in srgb, CanvasText 40%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, Canvas 92%, transparent);
-  color: CanvasText;
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: -0.2px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
-  cursor: pointer;
+.debug-panel-toggle[aria-expanded="true"] .debug-panel-toggle__chevron {
+  transform: rotate(45deg);
 }
 
 /* The indicator dot: the same green as the status line's live dot while

@@ -25,26 +25,25 @@ function MapPage() {
   const trams = useTramPositions();
   const [heatmapOn, setHeatmapOn] = useState(true);
   const [overlayOn, setOverlayOn] = useState(true);
+  const [metroOn, setMetroOn] = useState(true);
   return (
     <main className="app">
       <MapView
         positions={trams.positions}
         heatmapOn={heatmapOn}
         overlayOn={overlayOn}
+        metroOn={metroOn}
       />
       <TramStatusPanel
         trams={trams}
-        // TV-0019 req 9: the toggles render inside the strip's anchored
-        // column (TramStatusPanel owns the anchor), so they sit above the
-        // pill/strip and move with it as it expands and collapses. The
-        // state itself stays here (MapPage) and reaches the layers through
-        // MapView's props.
         toggles={
           <MapLayerToggles
             heatmapOn={heatmapOn}
             overlayOn={overlayOn}
+            metroOn={metroOn}
             onToggleHeatmap={() => setHeatmapOn((on) => !on)}
             onToggleOverlay={() => setOverlayOn((on) => !on)}
+            onToggleMetro={() => setMetroOn((on) => !on)}
           />
         }
       />
