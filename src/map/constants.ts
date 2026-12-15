@@ -25,11 +25,14 @@ export function heatmapRadiusPx(zoom: number, latitude: number): number {
     (40075016.686 * Math.cos((latitude * Math.PI) / 180)) /
     2 ** (Math.max(zoom, HEATMAP_DETAIL_ZOOM) + 8);
   const detailPx = HEATMAP_DETAIL_RADIUS_M / metersPerPixel;
-  if (zoom >= HEATMAP_DETAIL_ZOOM) return detailPx;
+  // Fill the dip at z14 without changing the approved z13 and z15 halos.
+  const boostPx = 12 * Math.max(0, 1 - Math.abs(zoom - HEATMAP_DETAIL_ZOOM));
+  if (zoom >= HEATMAP_DETAIL_ZOOM) return detailPx + boostPx;
   // Keep the accepted z13 footprint from the initial 84 px -> detail
   // ramp, but limit overlap at the two wider network views.
   const radius13 = (84 + 2 * detailPx) / 3;
-  if (zoom >= 13) return radius13 + (zoom - 13) * (detailPx - radius13);
+  if (zoom >= 13)
+    return radius13 + (zoom - 13) * (detailPx - radius13) + boostPx;
   if (zoom >= 12) return 60 + (zoom - 12) * (radius13 - 60);
   return 36 + Math.max(0, zoom - 11) * (60 - 36);
 }
