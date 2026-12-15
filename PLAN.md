@@ -7,7 +7,7 @@ providing an at-a-glance view of the state of the tram system.
 
 ## Open work
 
-No open tasks. New work is defined from [Tasks/_template.md](Tasks/_template.md).
+- [TV-0039](Tasks/TV-0039-standalone-top-clearance.md) - REVIEW: increase the installed app's top clearance.
 
 ## Completed work
 

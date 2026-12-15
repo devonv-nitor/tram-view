@@ -55,12 +55,12 @@ body {
   display: none;
 }
 
-/* A fixed opaque surface gives installed iOS WebKit a status-bar color
-   to sample. Safe-area padding alone doesn't suppress its scroll-edge blur. */
+/* Keep content below the installed app's scroll-edge fade rather than
+   relying on WebKit to suppress the effect. */
 @supports (-webkit-touch-callout: none) {
   @media (display-mode: standalone) and (pointer: coarse) {
     body {
-      --safe-top: max(12px, env(safe-area-inset-top, 0px));
+      --safe-top: max(44px, env(safe-area-inset-top, 0px));
     }
 
     .standalone-top-edge {
