@@ -42,6 +42,7 @@
 import L from "leaflet";
 import type { TramPosition } from "../lib/digitransit.ts";
 import { isSparakoffBarTram } from "../lib/fleet.ts";
+import { heatmapRadiusPx } from "./constants.ts";
 /** A vehicle whose |dl| exceeds this (seconds) contributes nothing: HSL's
  * training/testing runs (opetusajo) report against no real timetable, and a
  * legitimately very-late vehicle beyond ±15 min is equally unusable as a
@@ -52,11 +53,6 @@ const MAX_CONTRIBUTING_DL_S = 900;
  * state and painting a color for it would only add noise. Recorded as a
  * constant so the user can tune it at review. */
 const NEUTRAL_DL_S = 20;
-
-/** Blob radius in meters: the field is a soft area read, not a pin (the
- * user's design intent). Converted to pixels per render via the current
- * zoom, so the geographic size stays constant while the map scales. */
-const BLOB_RADIUS_M = 250;
 
 /** Behind-schedule color (the app's out-of-service red, --tram-type-offline
  * in src/index.css). Fixed like the marker colors: the basemap under the
@@ -225,6 +221,11 @@ export class PunctualityHeatmapLayer {
     ctx.clearRect(0, 0, size.x, size.y);
     ctx.globalCompositeOperation = "lighter";
     ctx.filter = "blur(24px)";
+    const radiusPx = heatmapRadiusPx(
+      this.map.getZoom(),
+      this.map.getCenter().lat,
+    );
+    const topLeft = this.map.containerPointToLayerPoint([0, 0]);
 
     for (const position of positions) {
       const dl = position.scheduleDeviation;
@@ -248,8 +249,6 @@ export class PunctualityHeatmapLayer {
       const point = this.map.latLngToLayerPoint([position.lat, position.lon]);
       // Cull against the viewport's layer-space rectangle: the canvas is
       // anchored at the viewport's layer-space top-left (reposition()).
-      const topLeft = this.map.containerPointToLayerPoint([0, 0]);
-      const radiusPx = this.metersToPixels(BLOB_RADIUS_M);
       if (
         point.x < topLeft.x - radiusPx ||
         point.x > topLeft.x + size.x + radiusPx ||
@@ -270,17 +269,6 @@ export class PunctualityHeatmapLayer {
       ctx.arc(cx, cy, radiusPx, 0, Math.PI * 2);
       ctx.fill();
     }
-  }
-
-  /** Meters to on-screen pixels at the current zoom, from the map's own
-   * CRS scale: metersPerPixel = 40075016.686 * cos(lat) / 2^(z+8) at the
-   * map's center. Good enough for a 250 m soft blob. */
-  private metersToPixels(meters: number): number {
-    const center = this.map.getCenter();
-    const zoom = this.map.getZoom();
-    const metersPerPixel =
-      (40075016.686 * Math.cos((center.lat * Math.PI) / 180)) / 2 ** (zoom + 8);
-    return meters / metersPerPixel;
   }
 }
 
