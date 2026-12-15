@@ -20,7 +20,7 @@
  * green line sits above every casing without per-pattern z-index work.
  *
  * The overlay's visibility is user-toggleable since 2026-10-12 (TV-0019
- * requirement 9, superseding the always-on clause below): `setEnabled`
+ * requirement 9, superseding the always-on clause below): `setVisibility`
  * hides and shows the pane while the polylines stay in it - nothing is
  * removed or rebuilt, so toggling cannot change the draw order or the
  * stacking. The geometry request policy is unchanged: one request per
@@ -33,9 +33,9 @@
  * basemap, markers and status panel keep working as they do today.
  *
  * TV-0031: this class also owns the stop dots (StopDotsLayer, its own pane at
- * z-index 360) - the network overlay is one thing to the user, so one `TO`
+ * z-index 360) - the network overlay is one thing to the user, so one Routes
  * switch covers both. The dots are built from the same resolved geometry (no
- * second request), `setEnabled` forwards to them, and `dispose` tears them
+ * second request), `setVisibility` forwards to them, and `dispose` tears them
  * down with the lines.
  */
 import L from "leaflet";
@@ -130,15 +130,18 @@ export class TramLineOverlay {
         );
       }
     }
-    for (const points of [...tram, ...metro]) {
-      this.casingPolylines.push(
-        L.polyline(points, {
-          pane: TRAM_OVERLAY_PANE,
-          interactive: false,
-          color: TRAM_LINE_CASING_COLOR,
-          weight: width.casing,
-        }).addTo(this.map),
-      );
+    for (const paths of [tram, metro]) {
+      for (const points of paths) {
+        this.casingPolylines.push(
+          L.polyline(points, {
+            pane: TRAM_OVERLAY_PANE,
+            className: paths === metro ? "metro-geometry" : "",
+            interactive: false,
+            color: TRAM_LINE_CASING_COLOR,
+            weight: width.casing,
+          }).addTo(this.map),
+        );
+      }
     }
     for (const points of tram) {
       this.greenPolylines.push(
@@ -156,6 +159,7 @@ export class TramLineOverlay {
           pane: TRAM_OVERLAY_PANE,
           interactive: false,
           color: METRO_LINE_COLOR,
+          className: "metro-geometry",
           weight: width.line,
         }).addTo(this.map),
       );
@@ -185,12 +189,13 @@ export class TramLineOverlay {
    * disturb the draw order, the casing-then-green ordering, or the pane's
    * z-order, and a re-enable is instant with no redraw work. Zoom-end
    * width updates while hidden are harmless (the pane is not painted). */
-  setEnabled(enabled: boolean): void {
+  setVisibility(enabled: boolean, metroOn: boolean): void {
     const pane = this.map.getPane(TRAM_OVERLAY_PANE);
     if (pane) {
       pane.style.visibility = enabled ? "" : "hidden";
+      pane.classList.toggle("hide-metro", !metroOn);
     }
-    this.stopDots.setEnabled(enabled);
+    this.stopDots.setVisibility(enabled, metroOn);
   }
 
   /** Removes every polyline and the pane; called when the map itself is

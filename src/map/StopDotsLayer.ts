@@ -23,8 +23,9 @@
  * nothing is removed or rebuilt, so crossing the floor in either direction
  * (checked on `zoomend`, never on pan) costs one style write and cannot
  * flicker or leave strays. The pane is visible iff the layer is enabled
- * (`setEnabled`, driven by the `TO` button through TramLineOverlay) AND the
- * zoom is at or above the floor. Radii are re-applied on zoom end.
+ * (Routes is on) AND the
+ * zoom is at or above the floor. Metro independently filters metro-only paths within the pane.
+ * Radii are re-applied on zoom end.
  *
  * Lifecycle: built once by `draw` when the geometry resolves (a call after
  * `dispose` draws nothing) and torn down by `dispose` with the map; the ~1 Hz
@@ -101,6 +102,7 @@ export class StopDotsLayer {
       this.dots.push(
         L.circleMarker([stop.lat, stop.lon], {
           pane: STOP_DOTS_PANE,
+          className: stop.metro ? "metro-geometry" : "",
           interactive: false,
           radius,
           fill: true,
@@ -114,9 +116,9 @@ export class StopDotsLayer {
     }
   }
 
-  /** The `TO` toggle: hides and shows the pane in place. */
-  setEnabled(enabled: boolean): void {
+  setVisibility(enabled: boolean, metroOn: boolean): void {
     this.enabled = enabled;
+    this.map.getPane(STOP_DOTS_PANE)?.classList.toggle("hide-metro", !metroOn);
     this.applyVisibility();
   }
 
