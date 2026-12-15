@@ -7,17 +7,18 @@ providing an at-a-glance view of the state of the tram system.
 
 ## Open work
 
-- [TV-0035](Tasks/TV-0035-deviation-format.md) - REVIEW: readable schedule deviations.
+No open tasks. New work is defined from [Tasks/_template.md](Tasks/_template.md).
 
 ## Completed work
 
-All work through TV-0034 is merged and retired; the retired
+All work through TV-0035 is merged and retired; the retired
 tasks are listed below. New work is defined from
 [_template.md](Tasks/_template.md) and listed under
 [Open work](#open-work).
 
 | Task                                           | Deliverable                                                       |
 | ---------------------------------------------- | ----------------------------------------------------------------- |
+| ~~TV-0035~~ | DONE — Schedule deviations over one minute use minutes and padded seconds. Merged at b7a472e after code review. |
 | ~~TV-0034~~ | DONE — Horizontal map controls, an attached fleet panel and a Metro visibility toggle. Merged at 586a2a8 after local user approval. |
 | ~~TV-0033~~                                    | DONE — [Classic H](icon-options/classic-h.png) for the iPhone Home Screen; [all six designs](icon-options/index.html) retained. Merged at 37d10fb with user approval; iPhone verification deferred until after deployment. |
 | ~~TV-0032~~                                    | DONE — The status strip's top line splits its live count into `N trams · M metros` (counted by vehicle mode, red-dot vehicles stay in their mode's count; singular for 1); the collapsed pill shows the tram count with both counts in its accessible name. Merged at a86168f after the user's dev-server approval |
