@@ -35,7 +35,11 @@ export function describeDeviation(dl: number | null): Deviation {
   }
   const seconds = Math.round(dl);
   const magnitude = Math.abs(seconds);
-  const compact = `${seconds > 0 ? "+" : seconds < 0 ? "-" : ""}${magnitude} s`;
+  const duration =
+    magnitude > 60
+      ? `${Math.floor(magnitude / 60)}m ${String(magnitude % 60).padStart(2, "0")}s`
+      : `${magnitude} s`;
+  const compact = `${seconds > 0 ? "+" : seconds < 0 ? "-" : ""}${duration}`;
   if (seconds === 0) {
     return { tone: "ontime", seconds, text: "on time", compact: "0 s" };
   }
@@ -43,14 +47,14 @@ export function describeDeviation(dl: number | null): Deviation {
     return {
       tone: "ahead",
       seconds,
-      text: `${magnitude} s ahead of schedule`,
+      text: `${duration} ahead of schedule`,
       compact,
     };
   }
   return {
     tone: "behind",
     seconds,
-    text: `${magnitude} s behind schedule`,
+    text: `${duration} behind schedule`,
     compact,
   };
 }

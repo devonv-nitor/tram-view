@@ -350,7 +350,10 @@ while open and closes by itself when the vehicle drops from the snapshot; one
 popup shows at a time, and closing is normal Leaflet behavior (× button, map
 click, Esc). It is presentation only: the popup reads the same state the
 markers render, never mutates it, and nothing is persisted. The native hover
-tooltip is untouched.
+tooltip is untouched. In the popup and overview, reported schedule deviations
+larger than one minute in either direction use minutes and seconds (for
+example, `+5m 50s` ahead or `-10m 50s` behind). Exactly one minute stays in
+seconds. This changes presentation only, not the ETA.
 
 TV-0025: the popup's ETA cell is the estimated time to the next stop, in
 whole seconds (`35 s`, `252 s` - seconds only, never `M:SS`). HFP `vp`

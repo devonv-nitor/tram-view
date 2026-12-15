@@ -11,7 +11,7 @@
  * presented as a measurement.
  */
 import type { MatchedTrip, TripPattern } from "./digitransit.ts";
-import { formatClock } from "./format.ts";
+import { describeDeviation, formatClock } from "./format.ts";
 import type { TelemetryEvent } from "./vehicleTelemetry.ts";
 
 /** One stop of the spine, with everything the row can honestly show. */
@@ -387,7 +387,7 @@ export function estimateNextArrival(
     timetableAt,
     estimatedAt: timetableAt - deviation.dl * 1000,
     fromDeparture,
-    basis: `${field} ${formatClock(timetableAt, false)}, announced by the ${announced.type} event at ${formatClock(announced.at)} and corrected by the reported dl (${deviation.dl > 0 ? "+" : ""}${Math.round(deviation.dl)} s)`,
+    basis: `${field} ${formatClock(timetableAt, false)}, announced by the ${announced.type} event at ${formatClock(announced.at)} and corrected by the reported dl (${describeDeviation(deviation.dl).compact})`,
     deviationAgeMs: now - deviation.at,
   };
 }

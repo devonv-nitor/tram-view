@@ -15,6 +15,8 @@ import { describeDeviation, formatClock } from "../../lib/format.ts";
 /** Half-height of the value axis in seconds: values beyond this are drawn on
  * the edge, and the real range is printed. */
 const CLAMP_SECONDS = 120;
+const upperLabel = describeDeviation(CLAMP_SECONDS).compact;
+const lowerLabel = describeDeviation(-CLAMP_SECONDS).compact;
 
 const WIDTH = 600;
 const HEIGHT = 96;
@@ -44,6 +46,7 @@ export function DeltaChart({
       ? min < -CLAMP_SECONDS || max > CLAMP_SECONDS
       : false;
   const deviation = describeDeviation(latestDl);
+  const range = `${describeDeviation(min).compact} … ${describeDeviation(max).compact}`;
 
   const points = inside.map((sample) => {
     // The x axis is the retention window itself, so a gap in reporting shows
@@ -77,7 +80,7 @@ export function DeltaChart({
           aria-label={
             points.length === 0
               ? "No schedule deviation samples yet"
-              : `Schedule deviation over the last 15 minutes, ${inside.length} samples, between ${Math.round(min ?? 0)} and ${Math.round(max ?? 0)} seconds relative to the timetable, latest ${deviation.text}`
+              : `Schedule deviation over the last 15 minutes, ${inside.length} samples, reported range ${range} relative to the timetable, latest ${deviation.text}`
           }
         >
           <g stroke="#eef1f4">
@@ -115,21 +118,21 @@ export function DeltaChart({
           ))}
         </svg>
         <span className="chart__ylabel chart__ylabel--top">
-          +{CLAMP_SECONDS} s · ahead ↑
+          {upperLabel} · ahead ↑
         </span>
         <span className="chart__ylabel chart__ylabel--mid">
           0 s · timetable
         </span>
         <span className="chart__ylabel chart__ylabel--bottom">
-          -{CLAMP_SECONDS} s · behind ↓
+          {lowerLabel} · behind ↓
         </span>
       </div>
       <p className="card__note">
         {inside.length === 0
           ? "No samples retained yet: the trend starts with the first vp message that reports dl."
-          : `${inside.length} samples from ${formatClock(inside[0].at)} to ${formatClock(inside[inside.length - 1].at)} · reported range ${Math.round(min ?? 0)} s … ${Math.round(max ?? 0)} s`}
+          : `${inside.length} samples from ${formatClock(inside[0].at)} to ${formatClock(inside[inside.length - 1].at)} · reported range ${range}`}
         {clipped
-          ? ` · the plot is clamped to ±${CLAMP_SECONDS} s, so samples outside that band sit on the edge`
+          ? ` · the plot is clamped between ${lowerLabel} and ${upperLabel}, so samples outside that band sit on the edge`
           : ""}
       </p>
     </section>
