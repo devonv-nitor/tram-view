@@ -417,7 +417,10 @@ behind, transparent inside the ±20 s deadband, alpha ramping linearly to
 tram (no timetable to deviate from), and |dl| <= 900 s - the user's
 opetusajo filter (2026-10-08): a training/testing run's deviation is noise,
 and a vehicle beyond ±15 min is excluded entirely, not clamped into the
-scale. The layer is user-toggleable since 2026-10-12 (TV-0019 requirement
+scale. At overview zooms each halo is widened for readability against the
+markers; its reach is a visual aid, not a measured area of delay. Detailed
+zooms keep the original geographic footprint (see `heatmapRadiusPx` in
+`src/map/constants.ts`). The layer is user-toggleable since 2026-10-12 (TV-0019 requirement
 9): the map page's Heatmap button stops and restarts the rendering — the
 canvas is cleared and redraws are skipped while the positions keep flowing
 into the layer, so re-enabling shows the current field — with no new

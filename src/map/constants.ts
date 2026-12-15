@@ -15,6 +15,27 @@ export const DEFAULT_MAP_ZOOM = 13;
 /** Lowest zoom level that still shows useful network context. */
 export const MIN_MAP_ZOOM = 11;
 
+const HEATMAP_DETAIL_ZOOM = 14;
+const HEATMAP_OVERVIEW_RADIUS_PX = 84;
+const HEATMAP_DETAIL_RADIUS_M = 250;
+
+/** CSS pixel radius: preserve the geographic footprint up close, but
+ * interpolate in screen space at overview zooms so markers don't hide it. */
+export function heatmapRadiusPx(zoom: number, latitude: number): number {
+  const metersPerPixel =
+    (40075016.686 * Math.cos((latitude * Math.PI) / 180)) /
+    2 ** (Math.max(zoom, HEATMAP_DETAIL_ZOOM) + 8);
+  const detailPx = HEATMAP_DETAIL_RADIUS_M / metersPerPixel;
+  if (zoom >= HEATMAP_DETAIL_ZOOM) return detailPx;
+  const fraction =
+    (Math.max(zoom, MIN_MAP_ZOOM) - MIN_MAP_ZOOM) /
+    (HEATMAP_DETAIL_ZOOM - MIN_MAP_ZOOM);
+  return (
+    HEATMAP_OVERVIEW_RADIUS_PX +
+    fraction * (detailPx - HEATMAP_OVERVIEW_RADIUS_PX)
+  );
+}
+
 /**
  * Highest zoom level the map allows. The basemap is asked for at
  * `MAX_MAP_ZOOM - 1` (TV-0018) because of the 512 px tile mapping below, and
