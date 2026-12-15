@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tram View icon options</title>
+    <style>
+      body {
+        margin: 8vh auto;
+        width: min(94%, 840px);
+        background: #102332;
+        color: white;
+        font:
+          1rem system-ui,
+          sans-serif;
+        text-align: center;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 3rem 2vw;
+        margin-top: 3rem;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+        font-size: clamp(0.8rem, 3vw, 1.1rem);
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      img {
+        display: block;
+        width: min(100%, 180px);
+        margin: 0 auto 1rem;
+        border-radius: 22%;
+      }
+      img.small {
+        width: 60px;
+        margin-top: 2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Tram View</h1>
+    <p>Compare the icons at two sizes. Tap one to see the full artwork.</p>
+    <main>
+      <a href="classic-full.png">
+        <img src="classic.png" alt="Route 7 head-on against ivory" />
+        1. Classic
+        <img class="small" src="classic.png" alt="" />
+      </a>
+      <a href="curve-full.png">
+        <img src="curve.png" alt="Route 3 rounding a bend against blue" />
+        2. Helsinki Blue
+        <img class="small" src="curve.png" alt="" />
+      </a>
+      <a href="night-full.png">
+        <img src="night.png" alt="Route 4 under a golden moon" />
+        3. Nordic Night
+        <img class="small" src="night.png" alt="" />
+      </a>
+      <a href="classic-h-full.png">
+        <img src="classic-h.png" alt="Glowing H and a trapezoidal pantograph" />
+        4. Classic H
+        <img class="small" src="classic-h.png" alt="" />
+      </a>
+      <a href="panel-h-full.png">
+        <img
+          src="panel-h.png"
+          alt="H above the windshield and a bent roof arm"
+        />
+        5. Destination H
+        <img class="small" src="panel-h.png" alt="" />
+      </a>
+      <a href="bold-h-full.png">
+        <img src="bold-h.png" alt="Large H and a wide trapezoidal pantograph" />
+        6. Bold H
+        <img class="small" src="bold-h.png" alt="" />
+      </a>
+    </main>
+  </body>
+</html>
