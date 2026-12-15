@@ -7,17 +7,18 @@ providing an at-a-glance view of the state of the tram system.
 
 ## Open work
 
-- [TV-0037](Tasks/TV-0037-iphone-safe-area.md) - REVIEW: protect the iPhone map and vehicle overview from screen cutouts and status-bar overlap.
+No open tasks. New work is defined from [Tasks/_template.md](Tasks/_template.md).
 
 ## Completed work
 
-All work through TV-0036 is merged and retired; the retired
+All work through TV-0037 is merged and retired; the retired
 tasks are listed below. New work is defined from
 [_template.md](Tasks/_template.md) and listed under
 [Open work](#open-work).
 
 | Task                                           | Deliverable                                                       |
 | ---------------------------------------------- | ----------------------------------------------------------------- |
+| ~~TV-0037~~ | DONE — iPhone safe-area layout and opaque standalone status bar requested. Merged at d0977e3 on user approval; appearance on a physical iPhone remains unverified. |
 | ~~TV-0036~~ | DONE — Zoom-sensitive heatmap radius, tuned on the local preview. Merged at cf93840 after user approval. |
 | ~~TV-0035~~ | DONE — Schedule deviations over one minute use minutes and padded seconds. Merged at b7a472e after code review. |
 | ~~TV-0034~~ | DONE — Horizontal map controls, an attached fleet panel and a Metro visibility toggle. Merged at 586a2a8 after local user approval. |
@@ -50,7 +51,7 @@ tasks are listed below. New work is defined from
 | ~~TV-0025~~                                    | DONE — The popup's Heading cell replaced by an ETA to the next stop in whole seconds (`35 s`, clamped at `0 s`), the Routing API's live-trip timetable for that stop minus the reported schedule deviation; the timetable rides the popup's existing per-route request, so no second query and no second stream; the HFP topic's next-stop id lifted next-stop coverage from 48.9% to 100%. Merged at 9d0a3f1, deployed site re-verified. Round 1 caught a `Files changed` claim for `Docs/digitransit.md` that was not actually written; fixed before PASS |
 | ~~TV-0026~~                                    | DONE — Popup ETA correctness (user report 2026-09-28: some trams stuck at `0 s`, e.g. line 5 #650). The tram reported correctly: the Routing API matched line-5 vehicles to trips dated three days earlier while their stop times lined up with the wall clock, and the ETA anchored that timetable to the trip id's day, so the clamp at 0 printed the error as a confident zero. The stop-time seconds now resolve against the trip-id day and today, the candidate with the nearest corrected arrival winning; `0` prints only when the answer is genuinely 0 (within the 90 s dwell tolerance) and a materially passed estimate shows the muted dash. Merged at 640470d, deployed site re-verified |
 
-Dependency flow: TV-0002…TV-0036 — **all merged; verified through TV-0032; the MVP is
+Dependency flow: TV-0002…TV-0037 — **all merged; verified through TV-0032; the MVP is
 shipped, the post-MVP polish wave (TV-0012..TV-0016) is complete, the
 per-vehicle overview (TV-0017, [ADR-0004](Docs/ADR/0004-vehicle-overview-page.md))
 is live, the basemap is HSL's own style (TV-0018), the overview's stop
