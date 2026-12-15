@@ -7,8 +7,8 @@ providing an at-a-glance view of the state of the tram system.
 
 ## Open work
 
-No open tasks - the backlog is empty. New work is defined from
-[Tasks/_template.md](Tasks/_template.md) when the next request arrives.
+- [TV-0034](Tasks/TV-0034-map-control-strip.md) - IN_PROGRESS: horizontal
+  map controls, attached status panel and a Metro visibility toggle.
 
 
 ## Completed work

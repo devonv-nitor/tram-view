@@ -265,7 +265,7 @@ The user's answers to the three questions the task posed (2026-09-28):
   and no other UI control; a control would be its own task with its own
   decision. *Superseded 2026-10-12 (TV-0019 requirement 9, user scope
   expansion): the overlay is always loaded but its visibility is
-  user-toggleable — the map page's `TO` button hides and shows the overlay's
+  user-toggleable — the map page's Routes button hides and shows the overlay's
   pane, per-session state, default on.*
 - **One request per session, map page only.** The vehicle overview page
   (ADR-0004) keeps exactly one data client and opens no overlay request; the
@@ -302,7 +302,8 @@ The user's three decisions (2026-12-01):
    metro. A stop served by metro routes only is a metro dot; every other stop
    is a tram dot.
 2. **Zoom:** dots show from zoom 15 up and are not drawn below it.
-3. **Toggle:** the dots ride the existing `TO` button; no new UI.
+3. **Toggle:** the dots ride Routes. The 2026-12-15 amendment below adds
+   a mode filter without changing the existing zoom threshold.
 
 One dot per stop, deduplicated by `gtfsId` only - never by name, rounded
 coordinates, or distance - so the two platforms of a stop pair across a street
@@ -311,3 +312,16 @@ existing geometry query (no second request); the dots are non-interactive and
 sit in their own pane between the lines pane (350) and the marker pane (600).
 Look, radii, zoom floor and pane order are stated in `src/map/constants.ts`
 and the layer's header comment in `src/map/StopDotsLayer.ts`.
+
+## Amendment: map controls and metro visibility
+
+Accepted 2026-12-15 (user decision, implementation: TV-0034). Put the
+count disclosure, Heatmap, Routes and Metro in a single bottom row; start
+with only those pills visible. Open the fleet panel above the count rather
+than displacing the controls.
+
+Metro is a map filter, not a feed switch. Hiding markers alone would leave
+metro corridors and stops visible, so hide all app-drawn metro features.
+Routes still controls both modes' geometry; Heatmap remains tram-only.
+Keep the live fleet counts unfiltered so hiding a mode does not imply its
+vehicles have gone out of service. Basemap artwork is outside this filter.
