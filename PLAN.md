@@ -7,17 +7,18 @@ providing an at-a-glance view of the state of the tram system.
 
 ## Open work
 
-- [TV-0040](Tasks/TV-0040-marker-shape-trial.md) - REVIEW: rolling-stock marker shapes approved locally.
+No open tasks. New work is defined from [Tasks/_template.md](Tasks/_template.md).
 
 ## Completed work
 
-All work through TV-0039 is merged and retired; the retired
+All work through TV-0040 is merged and retired; the retired
 tasks are listed below. New work is defined from
 [_template.md](Tasks/_template.md) and listed under
 [Open work](#open-work).
 
 | Task                                           | Deliverable                                                       |
 | ---------------------------------------------- | ----------------------------------------------------------------- |
+| ~~TV-0040~~ | DONE — Distinctive Valmet and X54 marker shapes with matching legend swatches. Merged at d235d8d after local approval and code review. |
 | ~~TV-0039~~ | DONE — Increased the Home Screen app's minimum top clearance to 44 px after the 12 px trial still blurred content on iPhone. Merged at 1839d64 for device testing. |
 | ~~TV-0038~~ | DONE — Fixed opaque top edge for the Home Screen app. Merged at 0cbebd8 for post-deployment iPhone testing; visual result unverified. |
 | ~~TV-0037~~ | DONE — iPhone safe-area layout and opaque standalone status bar requested. Merged at d0977e3 on user approval; appearance on a physical iPhone remains unverified. |
