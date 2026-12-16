@@ -26,7 +26,8 @@ owns the map's disclosure behavior.
    Count and Help each toggle their own panel and replace the other one.
    Keep both triggers fixed and keyboard accessible; preserve layer state.
 2. Show one non-interactive example using actual marker styles and a short
-   label for Valmet, Artic, X54, SpåraKoff, Metro, Unknown and Not in service.
+   label for Valmet, Artic, X54, Metro and Not in service. Omit SpåraKoff
+   and Unknown from Help only.
    No counts, explanatory prose, live vehicles or requests are needed.
 3. Keep Metro and all other entries visible regardless of feed or filter;
    preserve count-panel contents, safe-area clearance and reduced motion.

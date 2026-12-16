@@ -5,7 +5,6 @@ import {
   isSparakoffBarTram,
   isVehicleOutOfService,
   SPARAKOFF_LEGEND_LABEL,
-  SPARAKOFF_MARKER_LETTER,
   TRAM_CATEGORY_LEGEND,
   tramCategoryInfo,
   type TramCategory,
@@ -147,9 +146,7 @@ const HELP_MARKERS = [
   ["a", "7", "Valmet (MLNRV)"],
   ["b", "4", "Artic"],
   ["c", "15", "X54"],
-  ["sparakoff", SPARAKOFF_MARKER_LETTER, SPARAKOFF_LEGEND_LABEL],
   ["metro", "M1", METRO_CHIP_SHORT],
-  ["unknown", "9", "Unknown"],
   ["b", null, OFFLINE_CHIP_SHORT],
 ] as const;
 

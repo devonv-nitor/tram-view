@@ -322,7 +322,8 @@ than displacing the controls.
 
 The 2026-12-16 Help addition (TV-0042) appends a fifth pill. Count and
 Help are mutually exclusive disclosures. Help is a static marker key, not
-a fleet inventory: show every type even if absent or filtered off the map.
+a fleet inventory: keep its entries visible even if absent or filtered off
+the map. Omit SpåraKoff and Unknown from Help, not from live fleet reporting.
 
 Metro is a map filter, not a feed switch. Hiding markers alone would leave
 metro corridors and stops visible, so hide all app-drawn metro features.
