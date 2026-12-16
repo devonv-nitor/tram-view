@@ -90,9 +90,9 @@ Option C.
   `/hfp/v2/journey/ongoing/vp/tram/#` (ongoing-journey vehicle-position
   events, tram mode). Refresh strategy is push, not polling: updates arrive as
   published, with no client-side interval driving API traffic. Positions are
-  deduplicated to the latest message per vehicle. The app-facing snapshot for
-  UI consumers refreshes every 1 s - an app-local refresh of already-received
-  data, not an API poll.
+  deduplicated to the newest reported position per vehicle. The app-facing
+  snapshot for UI consumers refreshes every 1 s - an app-local refresh of
+  already-received data, not an API poll.
 - Line metadata: one keyed Routing API GraphQL query
   (`routes { gtfsId shortName mode }`) per session, cached, mapping HFP route
   ids to short names and providing the tram-line filter (short name 1-15 with
@@ -106,6 +106,21 @@ Option C.
   required by the line-metadata query. A missing or rejected key surfaces a
   clear error, and tram positions are not shown without it, because the
   tram-line filter cannot be applied without the metadata.
+
+### Position ordering (TV-0043)
+
+On 2026-12-16, one anonymous, 32-second HFP tram subscription parsed 14,384
+positions from 121 trams. Applying the map's last-arrival rule at its
+one-second snapshot cadence yielded 721 coordinate changes to an earlier
+report across 109 trams. One line 4 example went back 45 seconds and roughly
+257 metres on the same journey. Replaying the same arrivals and keeping the
+newest reported position eliminated all 721 timestamp regressions. This
+measured the snapshot inputs, not a rendered map or GPS accuracy.
+
+The [map position cache](../../src/hooks/useTramPositions.ts) must prefer
+report time to arrival order for both tram and metro. A late report must
+not rewind a marker or replace its metadata. Newer reports may still show
+real movement in either direction or GPS jitter; no smoothing is needed.
 
 ## Why
 

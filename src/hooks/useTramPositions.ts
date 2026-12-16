@@ -75,9 +75,9 @@ import {
   type TramPosition,
 } from "../lib/digitransit.ts";
 import {
+  cacheLatestPosition,
   subscribeMetroPositions,
   subscribeTramPositions,
-  vehicleKey,
   type HfpVehiclePosition,
   type TramStreamHandle,
 } from "../lib/hfp.ts";
@@ -434,7 +434,7 @@ export function useTramPositions(): TramPositionsState {
         let closed = false;
         const handle = subscribeTramPositions({
           onPosition: (position) => {
-            latestPositionsRef.current.set(vehicleKey(position), position);
+            cacheLatestPosition(latestPositionsRef.current, position);
           },
           onConnectionChange: (connected) => {
             connectedRef.current = connected;
@@ -510,7 +510,7 @@ export function useTramPositions(): TramPositionsState {
         let closed = false;
         const handle = subscribeMetroPositions({
           onPosition: (position) => {
-            latestPositionsRef.current.set(vehicleKey(position), position);
+            cacheLatestPosition(latestPositionsRef.current, position);
           },
           onConnectionChange: (connected) => {
             // TV-0029: metro's connection state does not gate the tram

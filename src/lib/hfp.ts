@@ -131,6 +131,18 @@ export function vehicleKey(position: {
   return `${position.operatorId}/${position.vehicleNumber}`;
 }
 
+export function cacheLatestPosition(
+  positions: Map<string, HfpVehiclePosition>,
+  position: HfpVehiclePosition,
+): void {
+  const key = vehicleKey(position);
+  const previous = positions.get(key);
+  if (previous !== undefined && position.receivedAt < previous.receivedAt) {
+    return;
+  }
+  positions.set(key, position);
+}
+
 /** TV-0017: the vehicle-scoped filter for the overview page (ADR-0002
  * amendment). `oper` and `veh` are zero-padded to 4 and 5 characters as the
  * broker's topic levels are, and the filter ends in `#` because every HFP

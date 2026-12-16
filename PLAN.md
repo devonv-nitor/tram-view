@@ -7,7 +7,7 @@ providing an at-a-glance view of the state of the tram system.
 
 ## Open work
 
-No open tasks. New work is defined from [Tasks/_template.md](Tasks/_template.md).
+- [TV-0043](Tasks/TV-0043-out-of-order-positions.md) - REVIEW: reject late vehicle positions on the map.
 
 ## Completed work
 
