@@ -541,10 +541,10 @@ export function subscribeTramStopEvents(
   return subscribeMqtt(
     HFP_MQTT_URL,
     [
-      "/hfp/v2/journey/ongoing/arr/tram/#",
+      "/hfp/v2/journey/ongoing/ars/tram/#",
       "/hfp/v2/journey/ongoing/doo/tram/#",
       "/hfp/v2/journey/ongoing/doc/tram/#",
-      "/hfp/v2/journey/ongoing/dep/tram/#",
+      "/hfp/v2/journey/ongoing/pde/tram/#",
     ],
     {
       onMessage: (topic, payload) => {

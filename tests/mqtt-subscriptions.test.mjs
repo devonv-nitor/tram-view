@@ -72,7 +72,7 @@ test("a single position filter still subscribes at QoS 0", (t) => {
 });
 
 test("multiple event filters travel together and a partial refusal closes the socket", (t) => {
-  const filters = ["arr", "doo", "doc", "dep"].map(
+  const filters = ["ars", "doo", "doc", "pde"].map(
     (event) => `/hfp/v2/journey/ongoing/${event}/tram/#`,
   );
   const { socket, errors } = connect(t, filters);

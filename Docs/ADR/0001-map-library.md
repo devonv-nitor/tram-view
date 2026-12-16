@@ -340,11 +340,13 @@ vehicles have gone out of service. Basemap artwork is outside this filter.
 
 ## Amendment: close-zoom tram event cues (TV-0045 prototype)
 
-Briefly show a decorative cue at each visible tram for real arrival, door
-open/close, and departure events. Gate it by close zoom rather than popup
-selection, bound the visible cues to avoid clutter, and use stationary cues
-with reduced motion. [The particle layer](../../src/map/TramEventParticles.ts)
-owns the presentation.
+Briefly show a decorative cue at each visible tram for arrival at the stop,
+door open/close, and readiness to depart. The stop sign and green light
+use those milestones rather than stop-radius crossings (TV-0047), so the
+green light does not imply the tram has started moving. Gate cues by close
+zoom rather than popup selection, bound their number to avoid clutter, and
+keep them stationary with reduced motion.
+[The particle layer](../../src/map/TramEventParticles.ts) owns the presentation.
 
 At eligible zoom, show a non-interactive “Tram events” badge beside the zoom
 controls even between events. Help tells users to zoom in (TV-0046).
