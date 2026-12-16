@@ -7,17 +7,18 @@ providing an at-a-glance view of the state of the tram system.
 
 ## Open work
 
-- [TV-0048](Tasks/TV-0048-tram-event-zoom-trial.md) - REVIEW: enable tram events at zoom 16.
+No open tasks. New work is defined from [Tasks/_template.md](Tasks/_template.md).
 
 ## Completed work
 
-All work through TV-0047 is merged and retired; the retired
+All work through TV-0048 is merged and retired; the retired
 tasks are listed below. New work is defined from
 [_template.md](Tasks/_template.md) and listed under
 [Open work](#open-work).
 
 | Task                                           | Deliverable                                                       |
 | ---------------------------------------------- | ----------------------------------------------------------------- |
+| ~~TV-0048~~ | DONE — Enable tram event particles and badge at zoom 16. |
 | ~~TV-0047~~ | DONE — Use actual stop arrival and readiness to depart for tram event cues. |
 | ~~TV-0046~~ | DONE — Tram events zoom badge and Help hint. |
 | ~~TV-0045~~ | DONE — Close-zoom tram event particles, approved locally and deployed for phone testing. |
