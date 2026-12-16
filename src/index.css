@@ -425,6 +425,10 @@ body {
   inset: 0;
 }
 
+.tram-marker:is(.tram-marker--a, .tram-marker--c) .tram-marker__rotor {
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.4));
+}
+
 /* Teardrop body (TV-0008): rounded at the rear, tapering to a point at the
    front, like an ice cream cone. The square is rotated 135deg so its one
    unrounded corner (bottom-left) points north at zero heading; the three
