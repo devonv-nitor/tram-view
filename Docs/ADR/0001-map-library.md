@@ -320,6 +320,10 @@ count disclosure, Heatmap, Routes and Metro in a single bottom row; start
 with only those pills visible. Open the fleet panel above the count rather
 than displacing the controls.
 
+The 2026-12-16 Help addition (TV-0042) appends a fifth pill. Count and
+Help are mutually exclusive disclosures. Help is a static marker key, not
+a fleet inventory: show every type even if absent or filtered off the map.
+
 Metro is a map filter, not a feed switch. Hiding markers alone would leave
 metro corridors and stops visible, so hide all app-drawn metro features.
 Routes still controls both modes' geometry; Heatmap remains tram-only.

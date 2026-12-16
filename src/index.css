@@ -147,6 +147,32 @@ body {
   display: none;
 }
 
+.help-panel {
+  left: auto;
+  right: 0;
+  min-width: 0;
+  border-radius: 0.8rem 0.8rem 0 0.8rem;
+}
+
+.help-legend {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+}
+
+.help-legend li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.help-legend .tram-marker {
+  position: relative;
+  flex: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .debug-panel:not([hidden]) {
     transform-origin: bottom left;
@@ -340,7 +366,21 @@ body {
   border-top-color: Canvas;
 }
 
-/* Bridge the panel's bottom border only across the open count pill. */
+.help-toggle {
+  width: auto;
+}
+
+@media (max-width: 380px) {
+  .map-controls {
+    gap: 2px;
+  }
+
+  .map-controls button {
+    padding-inline: 5px;
+  }
+}
+
+/* Bridge the panel's bottom border only across the open disclosure. */
 .debug-panel-toggle[aria-expanded="true"]::before {
   content: "";
   position: absolute;

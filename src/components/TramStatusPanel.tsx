@@ -5,6 +5,7 @@ import {
   isSparakoffBarTram,
   isVehicleOutOfService,
   SPARAKOFF_LEGEND_LABEL,
+  SPARAKOFF_MARKER_LETTER,
   TRAM_CATEGORY_LEGEND,
   tramCategoryInfo,
   type TramCategory,
@@ -142,6 +143,16 @@ const CATEGORY_CHIP_LABELS: Record<
 const OFFLINE_CHIP_SHORT = "Not in service";
 const OFFLINE_CHIP_TITLE = "Not in service (shunting/testing)";
 
+const HELP_MARKERS = [
+  ["a", "7", "Valmet (MLNRV)"],
+  ["b", "4", "Artic"],
+  ["c", "15", "X54"],
+  ["sparakoff", SPARAKOFF_MARKER_LETTER, SPARAKOFF_LEGEND_LABEL],
+  ["metro", "M1", METRO_CHIP_SHORT],
+  ["unknown", "9", "Unknown"],
+  ["b", null, OFFLINE_CHIP_SHORT],
+] as const;
+
 export function TramStatusPanel({
   trams,
   toggles,
@@ -149,7 +160,10 @@ export function TramStatusPanel({
   trams: TramPositionsState;
   toggles: ReactNode;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const [panel, setPanel] = useState<"fleet" | "help" | null>(null);
+  function togglePanel(next: "fleet" | "help") {
+    setPanel((current) => (current === next ? null : next));
+  }
   const live = trams.error === null && trams.status === "live";
   const fleetCounts = countByMode(trams.positions);
   const statusLabel =
@@ -163,10 +177,10 @@ export function TramStatusPanel({
       <button
         type="button"
         className="debug-panel-toggle"
-        aria-expanded={expanded}
+        aria-expanded={panel === "fleet"}
         aria-controls="fleet-panel"
         aria-label={statusLabel}
-        onClick={() => setExpanded((open) => !open)}
+        onClick={() => togglePanel("fleet")}
       >
         {live ? (
           <>
@@ -181,10 +195,10 @@ export function TramStatusPanel({
         id="fleet-panel"
         aria-label="Fleet status"
         aria-live="polite"
-        hidden={!expanded}
+        hidden={panel !== "fleet"}
         className={`debug-panel${trams.error !== null ? " debug-panel--error" : ""}`}
       >
-        {expanded &&
+        {panel === "fleet" &&
           (trams.error !== null ? (
             <>
               <h2 className="debug-panel__heading">Tram data error</h2>
@@ -203,6 +217,39 @@ export function TramStatusPanel({
           ))}
       </section>
       {toggles}
+      <button
+        type="button"
+        className="debug-panel-toggle help-toggle"
+        aria-expanded={panel === "help"}
+        aria-controls="help-panel"
+        onClick={() => togglePanel("help")}
+      >
+        Help
+      </button>
+      <section
+        id="help-panel"
+        className="debug-panel help-panel"
+        aria-label="Map marker legend"
+        hidden={panel !== "help"}
+      >
+        <ul className="help-legend">
+          {HELP_MARKERS.map(([type, line, label]) => (
+            <li key={label}>
+              <span
+                className={`tram-marker tram-marker--${type}${line === null ? " tram-marker--offline" : ""}`}
+                aria-hidden="true"
+              >
+                <span className="tram-marker__rotor">
+                  <span className="tram-marker__shape" />
+                </span>
+                <span className="tram-marker__label">{line}</span>
+                <span className="tram-marker__dot" />
+              </span>
+              {label}
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }
