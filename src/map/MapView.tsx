@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import type { TramPosition } from "../lib/digitransit.ts";
 import { tryGetDigitransitApiKey } from "../lib/digitransit.ts";
 import { TramMarkerLayer } from "./TramMarkers";
+import { TramEventParticles } from "./TramEventParticles";
 import { TramLineOverlay } from "./TramLineOverlay";
 import { PunctualityHeatmapLayer } from "./PunctualityHeatmap";
 import { UserLocationLayer } from "./UserLocation";
@@ -87,7 +88,12 @@ export default function MapView({
       overlay.load(subscriptionKey);
     }
 
-    markersRef.current = new TramMarkerLayer(map);
+    const markers = new TramMarkerLayer(map);
+    markersRef.current = markers;
+    const particles =
+      subscriptionKey === null
+        ? null
+        : new TramEventParticles(map, (key) => markers.tramLocation(key));
     // TV-0028: the punctuality field rides the same snapshot feed as the
     // markers; its pane (z 250) sits above the basemap and below the route
     // overlay's tier (350) and the markers (600).
@@ -122,6 +128,7 @@ export default function MapView({
       resizeObserver.disconnect();
       overlayRef.current?.dispose();
       overlayRef.current = null;
+      particles?.dispose();
       markersRef.current?.dispose();
       markersRef.current = null;
       heatmapRef.current?.dispose();

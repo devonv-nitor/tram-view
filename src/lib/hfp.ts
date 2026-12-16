@@ -380,11 +380,13 @@ export function parseHfpEvent(
   } catch {
     return null;
   }
+  if (parsed === null) return null;
   // The payload root is the uppercased event type ("VP", "DOO", "tlr" ->
   // "TLR"...). Accept the topic's type and, for robustness, any single
   // envelope the payload carries.
   const body = parsed[topicParts.event.toUpperCase()];
-  if (body === undefined || typeof body !== "object") return null;
+  if (body === undefined || body === null || typeof body !== "object")
+    return null;
   const tst = str(body.tst);
   const receivedAt = tst === null ? NaN : Date.parse(tst);
   if (!Number.isFinite(receivedAt)) return null;
@@ -531,6 +533,28 @@ export function subscribeMetroPositions(handlers: {
   onError: (error: Error) => void;
 }): TramStreamHandle {
   return openPositionSubscription(METRO_POSITION_TOPIC, "metro", handlers);
+}
+
+export function subscribeTramStopEvents(
+  onEvent: (event: HfpVehicleEvent) => void,
+): TramStreamHandle {
+  return subscribeMqtt(
+    HFP_MQTT_URL,
+    [
+      "/hfp/v2/journey/ongoing/arr/tram/#",
+      "/hfp/v2/journey/ongoing/doo/tram/#",
+      "/hfp/v2/journey/ongoing/doc/tram/#",
+      "/hfp/v2/journey/ongoing/dep/tram/#",
+    ],
+    {
+      onMessage: (topic, payload) => {
+        const event = parseHfpEvent(topic, payload);
+        if (event !== null) onEvent(event);
+      },
+      onConnectionChange: () => {},
+      onError: (error) => console.warn("[tram-view] tram stop events:", error),
+    },
+  );
 }
 
 /** TV-0017: opens the vehicle-scoped subscription for the overview page -

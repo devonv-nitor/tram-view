@@ -217,15 +217,21 @@ topics carry a variable-length geohash tail (`tlr`/`tla` add one more `sid`
 level than `vp`), were verified live on 2026-09-25 against real topics such
 as `/hfp/v2/journey/ongoing/vp/tram/0040/00414/1004/2/Katajanokka/13:28/1150432/...`.
 
-**Exactly one MQTT connection is open at a time.** The overview page owns the
-vehicle-scoped filter and the map page owns the network-wide one; navigating
-between them closes the other with no overlap. Measured load difference on
+**The overview opens exactly one MQTT connection.** The overview owns the
+vehicle-scoped filter and the map owns its network-wide streams; navigating
+between them closes the other page's streams. Measured load difference on
 2026-09-25: the vehicle-scoped filter delivered 60-64 messages in 15 s for
 six sampled vehicles (`vp` at ~1/s plus that vehicle's own `arr`/`ars`/
 `dep`/`pde`/`doo`/`doc`/`tlr`/`tla`), against ~430 tram `vp` messages per
 second for the network-wide tram filter - so a per-vehicle view is roughly
 two orders of magnitude cheaper than the map view, and is the subscription
 the product uses while a single vehicle is being watched.
+
+The TV-0045 prototype adds one map-only connection at close zoom, with
+server-side filters for just the four tram events used by the particles.
+Do not open a wildcard covering all tram events, nor a connection per
+vehicle. Close the additional connection on zoom-out, tab hide, and map
+teardown. This does not change the overview's single-connection contract.
 
 The same live check confirmed that one vehicle-scoped filter carries **every**
 per-vehicle event type (`vp`, `arr`, `ars`, `dep`, `pde`, `pas`, `doo`,

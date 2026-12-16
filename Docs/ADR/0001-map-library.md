@@ -337,3 +337,11 @@ metro corridors and stops visible, so hide all app-drawn metro features.
 Routes still controls both modes' geometry; Heatmap remains tram-only.
 Keep the live fleet counts unfiltered so hiding a mode does not imply its
 vehicles have gone out of service. Basemap artwork is outside this filter.
+
+## Amendment: close-zoom tram event cues (TV-0045 prototype)
+
+Briefly show a decorative cue at each visible tram for real arrival, door
+open/close, and departure events. Gate it by close zoom rather than popup
+selection, bound the visible cues to avoid clutter, and use stationary cues
+with reduced motion. [The particle layer](../../src/map/TramEventParticles.ts)
+owns the presentation.

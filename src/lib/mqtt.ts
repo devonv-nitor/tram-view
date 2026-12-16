@@ -1,5 +1,5 @@
 /**
- * Minimal MQTT 3.1.1 client over WebSocket, sufficient for one subscription
+ * Minimal MQTT 3.1.1 client over WebSocket, sufficient for topic subscriptions
  * at QoS 0 (decision: Docs/ADR/0002-data-transport.md). Kept in-repo instead
  * of an npm package: TV-0004's allowed paths exclude package.json and the
  * repo minimizes dependencies. Implements only what the HFP transport needs:
@@ -77,14 +77,15 @@ function connectPacket(clientId: string): Uint8Array {
   return packet(CONTROL_CONNECT, 0, [...variableHeader, ...payload]);
 }
 
-function subscribePacket(packetId: number, topicFilter: string): Uint8Array {
-  const filter = textEncoder.encode(topicFilter);
-  const body = [
-    ...encodeUint16(packetId),
-    ...encodeUint16(filter.length),
-    ...filter,
-    0x00,
-  ];
+function subscribePacket(
+  packetId: number,
+  topicFilters: readonly string[],
+): Uint8Array {
+  const body = encodeUint16(packetId);
+  for (const topicFilter of topicFilters) {
+    const filter = textEncoder.encode(topicFilter);
+    body.push(...encodeUint16(filter.length), ...filter, 0x00);
+  }
   return packet(CONTROL_SUBSCRIBE, 2, body);
 }
 
@@ -151,16 +152,16 @@ class MqttWebSocketSubscription implements MqttSubscription {
   private nextPacketId = 0;
   private closed = false;
   private readonly url: string;
-  private readonly topicFilter: string;
+  private readonly topicFilters: readonly string[];
   private readonly handlers: MqttSubscribeHandlers;
 
   constructor(
     url: string,
-    topicFilter: string,
+    topicFilters: readonly string[],
     handlers: MqttSubscribeHandlers,
   ) {
     this.url = url;
-    this.topicFilter = topicFilter;
+    this.topicFilters = topicFilters;
     this.handlers = handlers;
     this.open();
   }
@@ -251,16 +252,19 @@ class MqttWebSocketSubscription implements MqttSubscription {
         this.setConnectionState("connected");
         this.reconnectAttempts = 0;
         this.nextPacketId += 1;
-        this.send(subscribePacket(this.nextPacketId, this.topicFilter));
+        this.send(subscribePacket(this.nextPacketId, this.topicFilters));
         this.startKeepAlive();
         return;
       }
       case CONTROL_SUBACK: {
-        const granted = body.length > 2 ? body[2] : 0x80;
-        if (granted === 0x80) {
+        const grants = body.subarray(2);
+        if (
+          grants.length !== this.topicFilters.length ||
+          grants.some((grant) => grant !== 0x00)
+        ) {
           this.handlers.onError(
             new Error(
-              `MQTT broker refused subscription to ${this.topicFilter}`,
+              `MQTT broker refused subscription to ${this.topicFilters.join(", ")}`,
             ),
           );
           this.close();
@@ -368,11 +372,15 @@ class MqttWebSocketSubscription implements MqttSubscription {
   }
 }
 
-/** Opens one MQTT subscription and reconnects with backoff until closed. */
+/** Subscribes to one or more filters over one connection, with reconnects. */
 export function subscribeMqtt(
   url: string,
-  topicFilter: string,
+  topicFilter: string | readonly [string, ...string[]],
   handlers: MqttSubscribeHandlers,
 ): MqttSubscription {
-  return new MqttWebSocketSubscription(url, topicFilter, handlers);
+  return new MqttWebSocketSubscription(
+    url,
+    typeof topicFilter === "string" ? [topicFilter] : topicFilter,
+    handlers,
+  );
 }

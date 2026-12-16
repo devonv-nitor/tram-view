@@ -219,6 +219,11 @@ export class TramMarkerLayer {
     map.getPane("markerPane")?.setAttribute("aria-hidden", "true");
   }
 
+  tramLocation(key: string): L.LatLng | undefined {
+    if (this.latestPositions.get(key)?.mode !== "tram") return undefined;
+    return this.markers.get(key)?.getLatLng();
+  }
+
   /** Syncs the layer to one snapshot: moves existing markers in place, adds
    * vehicles new to the feed, removes vehicles that disappeared, and
    * refreshes the icon (heading rotation and label) of vehicles that
