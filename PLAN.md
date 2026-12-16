@@ -7,7 +7,7 @@ providing an at-a-glance view of the state of the tram system.
 
 ## Open work
 
-No open tasks. New work is defined from [Tasks/_template.md](Tasks/_template.md).
+- [TV-0040](Tasks/TV-0040-marker-shape-trial.md) - REVIEW: rolling-stock marker shapes approved locally.
 
 ## Completed work
 

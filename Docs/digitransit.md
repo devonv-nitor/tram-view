@@ -302,13 +302,15 @@ less). What the page shows, and the honesty limits on each reading:
 Positions and line metadata are produced by `src/lib/hfp.ts` and
 `src/lib/digitransit.ts`, and surfaced to UI code as `TramPosition` objects
 via the `useTramPositions()` hook (`src/hooks/useTramPositions.ts`).
-`src/map/MapView.tsx` renders the live markers (one teardrop-shaped marker
-per vehicle: the line short name inside the rounded body, the body colored
-by the vehicle's rolling stock category, the point rotated toward the
-vehicle's reported heading, and a hover tooltip with the full model name,
-managed by `src/map/TramMarkers.ts`; an out-of-service vehicle swaps the
+`src/map/MapView.tsx` renders one marker per vehicle. Valmet trams have a
+square body with a forward nose; X54 trams have a triangular body. Other
+vehicles retain the teardrop silhouette. The point follows the reported
+heading while the line label stays upright. With no heading, the Valmet
+loses its nose and the X54 sits flat on its base. The fleet legend matches
+the marker colors and shapes. `src/map/TramMarkers.ts` manages the markers
+and their model-name tooltips. An out-of-service vehicle swaps the
 line short name for the red not-in-service dot, and the SpåraKoff bar tram
-(TV-0013) always shows its `K` and its own color instead of both).
+(TV-0013) always shows its `K` and its own color instead of both.
 
 TV-0018: the basemap is the Digitransit Map API's `hsl-map` source (HSL's
 generic style, 512 px raster tiles) instead of OpenStreetMap standard tiles;

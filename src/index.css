@@ -11,13 +11,10 @@
      brand hue per category, shared by the marker bodies and the
      status-panel legend via these variables. Fixed (not color-scheme
      aware) like the markers themselves: the OSM raster tiles under the
-     markers are always light. The brand hues are lighter than TV-0009's
-     palette, so the white 11px/600 label no longer meets 4.5:1 on them;
-     marker label ink switches per body below (dark on the brand A/B/C
-     bodies, white on unknown). */
+     markers are always light. */
   --tram-type-a: #fcb919;
   --tram-type-b: #00a664;
-  --tram-type-c: #00bbe7;
+  --tram-type-c: #007e79; /* HSL Journey Planner's --speedtram-color */
   --tram-type-unknown: #5f6368;
   /* Out-of-service signal (TV-0011): the not-in-service dot shown inside a
      marker body when the vehicle's route resolves to no displayed tram line.
@@ -29,8 +26,7 @@
      user specified for car #175's own marker look, applied whenever the car
      reports (identity: operator 40 + vehicle 175, see src/lib/fleet.ts). A
      red distinct from the offline dot red above and from every category
-     hue; like the brand A/B/C bodies it is light enough that the label ink
-     switches to dark (contrast below). */
+     hue. */
   --tram-type-sparakoff: #eb4f49;
   /* Metro train body (TV-0029): HSL's official metro orange (user decision
      2026-10-12, supersedes the task's original blue), one hue for every
@@ -257,6 +253,7 @@ body {
 }
 
 .debug-panel__chip--a .debug-panel__chip-swatch {
+  border-radius: 0 0 2px 2px;
   background: var(--tram-type-a);
 }
 
@@ -264,7 +261,17 @@ body {
   background: var(--tram-type-b);
 }
 
+.debug-panel__chip--c,
+.tram-marker--c {
+  --stock-outline: polygon(50% 0, 90% 80%, 80% 100%, 20% 100%, 10% 80%);
+  --triangle-ratio: 1 / 0.8660254;
+}
+
 .debug-panel__chip--c .debug-panel__chip-swatch {
+  height: auto;
+  aspect-ratio: var(--triangle-ratio);
+  border-radius: 0;
+  clip-path: var(--stock-outline);
   background: var(--tram-type-c);
 }
 
@@ -382,11 +389,12 @@ body {
 /* Tram markers (TV-0005, TV-0008) sit on the OpenStreetMap raster tiles, which
    are always light regardless of the UI color-scheme. Their colors are
    therefore fixed rather than color-scheme aware: a user-specified brand hue
-   per category (the --tram-type-* variables) with a white ring, and label ink
-   per body (dark on the light brand bodies, white on unknown), stays readable
+   per category (the --tram-type-* variables) with a white ring and white
+   label ink, stays readable
    over the light tiles in both UI color schemes. Recorded in
    Docs/ADR/0001-map-library.md. */
 .tram-marker {
+  --nose-y: 0%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -433,9 +441,6 @@ body {
   margin: -14px 0 0 -14px;
   border: 2px solid #fff;
   border-radius: 50% 50% 50% 0;
-  /* Category A (MLNRV I/II) color; categories B, C and unknown override
-     the background below. Only the background changes per category - the
-     TV-0008 teardrop geometry is identical for all. */
   background: var(--tram-type-a);
   transform: rotate(135deg);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
@@ -443,16 +448,72 @@ body {
 
 /* Category colors (TV-0009): the modifier class is set by TramMarkers.ts
    from the vehicle's rolling stock category (src/lib/fleet.ts). */
+.tram-marker--a {
+  --stock-color: var(--tram-type-a);
+  --stock-outline: polygon(
+    0 20%,
+    50% var(--nose-y),
+    100% 20%,
+    100% 100%,
+    0 100%
+  );
+  --stock-corners: 0 0 5px 5px;
+  --face-corners: 0 0 3px 3px;
+}
+
+.tram-marker--a .tram-marker__rotor {
+  scale: 0.9;
+}
+
 .tram-marker--a .tram-marker__shape {
-  background: var(--tram-type-a);
+  height: 35px;
+  margin-top: -21px;
 }
 
 .tram-marker--b .tram-marker__shape {
   background: var(--tram-type-b);
 }
 
+.tram-marker--c {
+  --stock-color: var(--tram-type-c);
+  --face-inset: 4px 3.4641px 2px;
+}
+
+.tram-marker--c .tram-marker__rotor {
+  scale: 1.1;
+}
+
 .tram-marker--c .tram-marker__shape {
-  background: var(--tram-type-c);
+  width: 36px;
+  height: auto;
+  aspect-ratio: var(--triangle-ratio);
+  margin: 0;
+  /* The centroid is two thirds of the altitude down from the apex. */
+  translate: -50% -66.6667%;
+}
+
+/* Extend the tip above the rotor while keeping the label at the vehicle
+   position. Clip a white outer silhouette and an inset colored face. */
+.tram-marker:is(.tram-marker--a, .tram-marker--c) .tram-marker__shape {
+  transform: none;
+  border: 0;
+  border-radius: var(--stock-corners, 0);
+  background: white;
+  box-shadow: none;
+  clip-path: var(--stock-outline);
+}
+
+.tram-marker:is(.tram-marker--a, .tram-marker--c) .tram-marker__shape::after {
+  content: "";
+  position: absolute;
+  inset: var(--face-inset, 2px);
+  border-radius: var(--face-corners, 0);
+  background: var(--stock-color);
+  clip-path: inherit;
+}
+
+.tram-marker--headingless {
+  --nose-y: 20%;
 }
 
 .tram-marker--unknown .tram-marker__shape {
@@ -520,6 +581,12 @@ body {
   /* Both children of .tram-marker are positioned; DOM order puts the label
      above the rotor's shape in paint order. */
   position: relative;
+}
+
+.tram-marker--a .tram-marker__label {
+  /* Paint the white fill last, leaving a 1.5px black halo outside it. */
+  -webkit-text-stroke: 3px #000;
+  paint-order: stroke fill;
 }
 
 /* TV-0023 marker HUD dashboard popup
@@ -784,32 +851,6 @@ body {
 .tram-hud-popup__link:hover,
 .tram-hud-popup__link:focus {
   background: #252a32;
-}
-
-/* TV-0010 brand hues: A/B/C bodies are light, so the white ink inherited
-   from .tram-marker would fall far below the >=4.5:1 the :root comment
-   documents (worst 1.7:1 on the amber); #1a1a1a restores >=5.5:1 on all
-   three. The unknown body keeps the white ink (6:1 on its mid gray).
-   TV-0013: the SpåraKoff body (rgb(235, 79, 73), luminance 0.237) gets the
-   same dark ink - white falls to 3.65:1 on it while #1a1a1a meets
-   4.76:1 (contrast checked like TV-0010). TV-0029: the metro body (#f15f22, luminance 0.270) joined them at
-   merge, but the user's 2026-10-13 review choice sets the metro label
-   ink to WHITE - the 3.28:1 contrast is acknowledged and accepted (the
-   metro label is the only ink exception; the tram brand hues keep the
-   dark ink). */
-.tram-marker--a .tram-marker__label,
-.tram-marker--b .tram-marker__label,
-.tram-marker--c .tram-marker__label,
-.tram-marker--sparakoff .tram-marker__label {
-  color: #1a1a1a;
-}
-
-/* TV-0029 (user 2026-10-13): the metro label ink is white - the user's
-   explicit choice, acknowledged as below the WCAG 4.5:1 threshold (3.3:1
-   measured) and accepted for these labels. Kept as its own rule so the
-   metro ink decision stays separate from the tram ink rule above. */
-.tram-marker--metro .tram-marker__label {
-  color: #ffffff;
 }
 
 /* Tram type colors in the strip (TV-0027, TV-0009): the legend became the
@@ -1184,6 +1225,7 @@ body {
 
 .badge--C {
   background: var(--tram-type-c);
+  color: #fff;
 }
 
 .badge--UNKNOWN {
