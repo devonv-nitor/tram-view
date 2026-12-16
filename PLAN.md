@@ -7,17 +7,18 @@ providing an at-a-glance view of the state of the tram system.
 
 ## Open work
 
-- [TV-0042](Tasks/TV-0042-help-pill.md) - REVIEW: add a Help pill with a static map marker legend.
+No open tasks. New work is defined from [Tasks/_template.md](Tasks/_template.md).
 
 ## Completed work
 
-All work through TV-0041 is merged and retired; the retired
+All work through TV-0042 is merged and retired; the retired
 tasks are listed below. New work is defined from
 [_template.md](Tasks/_template.md) and listed under
 [Open work](#open-work).
 
 | Task                                           | Deliverable                                                       |
 | ---------------------------------------------- | ----------------------------------------------------------------- |
+| ~~TV-0042~~ | DONE — Help pill with a five-entry map marker legend. |
 | ~~TV-0041~~ | DONE — Silhouette shadows for Valmet and X54 markers. Merged at af1dd22 after local approval. |
 | ~~TV-0040~~ | DONE — Distinctive Valmet and X54 marker shapes with matching legend swatches. Merged at d235d8d after local approval and code review. |
 | ~~TV-0039~~ | DONE — Increased the Home Screen app's minimum top clearance to 44 px after the 12 px trial still blurred content on iPhone. Merged at 1839d64 for device testing. |
