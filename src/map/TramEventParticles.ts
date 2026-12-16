@@ -38,11 +38,18 @@ export class TramEventParticles {
   private startedAt = 0;
   private readonly seen = new Map<string, number>();
   private readonly particles = new Map<L.Marker, number>();
+  private readonly badge = document.createElement("span");
 
   constructor(
     private readonly map: L.Map,
     private readonly findLocation: (key: string) => L.LatLng | undefined,
   ) {
+    this.badge.className = "tram-events-badge";
+    const sparkle = document.createElement("span");
+    sparkle.setAttribute("aria-hidden", "true");
+    sparkle.textContent = "✦";
+    this.badge.append(sparkle, " Tram events");
+    map.zoomControl.getContainer()?.after(this.badge);
     map.on("zoomend", this.sync);
     document.addEventListener("visibilitychange", this.sync);
     this.sync();
@@ -51,11 +58,14 @@ export class TramEventParticles {
   dispose(): void {
     this.map.off("zoomend", this.sync);
     document.removeEventListener("visibilitychange", this.sync);
+    this.badge.remove();
     this.stop();
   }
 
   private readonly sync = (): void => {
-    if (document.hidden || this.map.getZoom() < MIN_ZOOM) {
+    const closeZoom = this.map.getZoom() >= MIN_ZOOM;
+    this.badge.hidden = !closeZoom;
+    if (document.hidden || !closeZoom) {
       this.stop();
     } else if (this.stream === null) {
       this.startedAt = Date.now();

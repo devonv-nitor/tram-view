@@ -173,6 +173,11 @@ body {
   flex: none;
 }
 
+.help-panel__hint {
+  margin: 0;
+  color: color-mix(in srgb, CanvasText 72%, Canvas);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .debug-panel:not([hidden]) {
     transform-origin: bottom left;
@@ -625,6 +630,21 @@ body {
   /* Both children of .tram-marker are positioned; DOM order puts the label
      above the rotor's shape in paint order. */
   position: relative;
+}
+
+.tram-events-badge {
+  float: left;
+  margin: 10px 0 0 0.5rem;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, CanvasText 35%, Canvas);
+  border-radius: 999px;
+  background: Canvas;
+  color: CanvasText;
+  font:
+    600 12px/1.25 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .tram-event-cue {

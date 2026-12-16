@@ -7,7 +7,7 @@ providing an at-a-glance view of the state of the tram system.
 
 ## Open work
 
-No open tasks. New work is defined from [Tasks/_template.md](Tasks/_template.md).
+- [TV-0046](Tasks/TV-0046-tram-event-zoom-badge.md) - REVIEW: show when zoom enables tram events.
 
 ## Completed work
 

@@ -226,7 +226,7 @@ export function TramStatusPanel({
       <section
         id="help-panel"
         className="debug-panel help-panel"
-        aria-label="Map marker legend"
+        aria-label="Map help"
         hidden={panel !== "help"}
       >
         <ul className="help-legend">
@@ -246,6 +246,7 @@ export function TramStatusPanel({
             </li>
           ))}
         </ul>
+        <p className="help-panel__hint">Zoom in to see tram events.</p>
       </section>
     </div>
   );
