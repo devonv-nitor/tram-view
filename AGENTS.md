@@ -69,6 +69,8 @@ handoff. An accepted ADR is authority to implement its decision.
   authorization, no further sign-off needed. If the user rejects, the
   coordinator turns the user's observations into a redesign (new or updated
   task) and the loop repeats from implementation.
+- A successful push to `origin/main` is sufficient for deployment. Do not
+  check GitHub Actions or the live site afterward unless the user asks.
 
 ## Task flow and evidence
 
