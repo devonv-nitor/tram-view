@@ -266,7 +266,8 @@ The user's answers to the three questions the task posed (2026-09-28):
   decision. *Superseded 2026-10-12 (TV-0019 requirement 9, user scope
   expansion): the overlay is always loaded but its visibility is
   user-toggleable — the map page's Routes button hides and shows the overlay's
-  pane, per-session state, default on.*
+  pane, default on unless restored from a saved preference (see map controls
+  below).*
 - **One request per session, map page only.** The vehicle overview page
   (ADR-0004) keeps exactly one data client and opens no overlay request; the
   map's existing HFP subscription and metadata query are unchanged.
@@ -324,6 +325,12 @@ The 2026-12-16 Help addition (TV-0042) appends a fifth pill. Count and
 Help are mutually exclusive disclosures. Help is a static marker key, not
 a fleet inventory: keep its entries visible even if absent or filtered off
 the map. Omit SpåraKoff and Unknown from Help, not from live fleet reporting.
+
+Heatmap, Routes and Metro remember their visibility in the same browser
+on a best-effort basis (TV-0044). Default to on when there is no usable
+preference. Storage failures must not prevent toggling. Count and Help
+remain transient. [The preferences module](../../src/lib/mapLayerPreferences.ts)
+owns storage.
 
 Metro is a map filter, not a feed switch. Hiding markers alone would leave
 metro corridors and stops visible, so hide all app-drawn metro features.

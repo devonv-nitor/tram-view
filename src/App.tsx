@@ -5,6 +5,11 @@ import { TramStatusPanel } from "./components/TramStatusPanel";
 import { useTramPositions } from "./hooks/useTramPositions";
 import { useHashRoute } from "./hooks/useHashRoute";
 import {
+  readLayerVisibility,
+  saveLayerVisibility,
+  type MapLayer,
+} from "./lib/mapLayerPreferences";
+import {
   UnknownRoute,
   VehicleOverview,
 } from "./components/vehicle/VehicleOverview";
@@ -16,16 +21,24 @@ import {
  * mounted only when the route is the map: mounting it while the vehicle
  * overview is shown would open the network-wide position streams next to the
  * overview's vehicle-scoped one, which ADR-0004 forbids.
- * TV-0019 requirement 9: it also owns the layer-visibility toggles'
- * per-session state - the buttons live in MapLayerToggles, the layers in
- * MapView, and this is the component above both - so the toggle state flows
- * down as props (default ON on every load, never persisted).
+ * It also owns the layer-visibility state shared by MapLayerToggles and
+ * MapView.
  */
 function MapPage() {
   const trams = useTramPositions();
-  const [heatmapOn, setHeatmapOn] = useState(true);
-  const [overlayOn, setOverlayOn] = useState(true);
-  const [metroOn, setMetroOn] = useState(true);
+  const [layers, setLayers] = useState(() => ({
+    heatmap: readLayerVisibility("heatmap"),
+    routes: readLayerVisibility("routes"),
+    metro: readLayerVisibility("metro"),
+  }));
+  const { heatmap: heatmapOn, routes: overlayOn, metro: metroOn } = layers;
+
+  function toggleLayer(layer: MapLayer) {
+    const visible = !layers[layer];
+    setLayers((previous) => ({ ...previous, [layer]: visible }));
+    saveLayerVisibility(layer, visible);
+  }
+
   return (
     <main className="app">
       <MapView
@@ -41,9 +54,9 @@ function MapPage() {
             heatmapOn={heatmapOn}
             overlayOn={overlayOn}
             metroOn={metroOn}
-            onToggleHeatmap={() => setHeatmapOn((on) => !on)}
-            onToggleOverlay={() => setOverlayOn((on) => !on)}
-            onToggleMetro={() => setMetroOn((on) => !on)}
+            onToggleHeatmap={() => toggleLayer("heatmap")}
+            onToggleOverlay={() => toggleLayer("routes")}
+            onToggleMetro={() => toggleLayer("metro")}
           />
         }
       />
