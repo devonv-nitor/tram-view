@@ -17,7 +17,7 @@ const door = (panels: string) =>
     <path d="M3 17V3h14v14M2 17h16"/>${panels}</svg>`;
 
 const cues = new Map([
-  ["arr", '<span class="tram-event-cue tram-event-cue--left">🛑</span>'],
+  ["arr", '<span class="tram-event-cue">🛑</span>'],
   [
     "doo",
     `<span class="tram-event-cue tram-event-cue--open">${door(
@@ -30,7 +30,7 @@ const cues = new Map([
       '<path d="M10 3v14M6 6h1m6 0h1"/>',
     )}</span>`,
   ],
-  ["dep", '<span class="tram-event-cue tram-event-cue--left">🟢</span>'],
+  ["dep", '<span class="tram-event-cue">🟢</span>'],
 ]);
 
 export class TramEventParticles {

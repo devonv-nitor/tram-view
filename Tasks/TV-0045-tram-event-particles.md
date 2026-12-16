@@ -31,7 +31,8 @@ and [transport decision](../Docs/ADR/0002-data-transport.md).
 1. At zoom 17 and above, show a short-lived cue anchored at the visible
    tram marker: stop sign on `arr`, open and closed door on `doo` and `doc`,
    green light on `dep`. No popup selection, no metro, and no inferred
-   events. The cues do not take input or receive accessibility focus.
+   events. The cues rise straight up from the marker without sideways drift
+   and do not take input or receive accessibility focus.
 2. Limit the number of active cues; skip duplicate and stale reports.
    Keep the cues stationary when reduced motion is requested.
 3. Use at most one extra HFP socket, with only the four tram event

@@ -628,7 +628,6 @@ body {
 }
 
 .tram-event-cue {
-  --drift: 1;
   display: grid;
   place-items: center;
   width: 24px;
@@ -639,12 +638,8 @@ body {
   color: #155e75;
   font-size: 15px;
   line-height: 1;
-  translate: calc(20px * var(--drift)) -14px;
+  translate: 0 -20px;
   box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
-}
-
-.tram-event-cue--left {
-  --drift: -1;
 }
 
 .tram-event-cue--open {
@@ -664,18 +659,18 @@ body {
   @keyframes tram-event-float {
     0% {
       opacity: 0;
-      transform: translate(calc(-10px * var(--drift)), 10px) scale(0.65);
+      transform: translateY(20px) scale(0.65);
     }
     18% {
       opacity: 1;
-      transform: translate(0, -4px) scale(1.08);
+      transform: translateY(-4px) scale(1.08);
     }
     55% {
       opacity: 1;
     }
     100% {
       opacity: 0;
-      transform: translate(calc(14px * var(--drift)), -38px) scale(0.85);
+      transform: translateY(-38px) scale(0.85);
     }
   }
 }
