@@ -7,17 +7,18 @@ providing an at-a-glance view of the state of the tram system.
 
 ## Open work
 
-- [TV-0045](Tasks/TV-0045-tram-event-particles.md) - REVIEW: prototype tram event particles at close zoom.
+No open tasks. New work is defined from [Tasks/_template.md](Tasks/_template.md).
 
 ## Completed work
 
-All work through TV-0044 is merged and retired; the retired
+All work through TV-0045 is merged and retired; the retired
 tasks are listed below. New work is defined from
 [_template.md](Tasks/_template.md) and listed under
 [Open work](#open-work).
 
 | Task                                           | Deliverable                                                       |
 | ---------------------------------------------- | ----------------------------------------------------------------- |
+| ~~TV-0045~~ | DONE — Close-zoom tram event particles, approved locally and deployed for phone testing. |
 | ~~TV-0044~~ | DONE — Remember Heatmap, Routes and Metro visibility in the same browser. |
 | ~~TV-0043~~ | DONE — Ignore out-of-order vehicle positions to prevent marker snapback. |
 | ~~TV-0042~~ | DONE — Help pill with a five-entry map marker legend. |
