@@ -7,17 +7,18 @@ providing an at-a-glance view of the state of the tram system.
 
 ## Open work
 
-- [TV-0043](Tasks/TV-0043-out-of-order-positions.md) - REVIEW: reject late vehicle positions on the map.
+No open tasks. New work is defined from [Tasks/_template.md](Tasks/_template.md).
 
 ## Completed work
 
-All work through TV-0042 is merged and retired; the retired
+All work through TV-0043 is merged and retired; the retired
 tasks are listed below. New work is defined from
 [_template.md](Tasks/_template.md) and listed under
 [Open work](#open-work).
 
 | Task                                           | Deliverable                                                       |
 | ---------------------------------------------- | ----------------------------------------------------------------- |
+| ~~TV-0043~~ | DONE — Ignore out-of-order vehicle positions to prevent marker snapback. |
 | ~~TV-0042~~ | DONE — Help pill with a five-entry map marker legend. |
 | ~~TV-0041~~ | DONE — Silhouette shadows for Valmet and X54 markers. Merged at af1dd22 after local approval. |
 | ~~TV-0040~~ | DONE — Distinctive Valmet and X54 marker shapes with matching legend swatches. Merged at d235d8d after local approval and code review. |
