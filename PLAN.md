@@ -7,17 +7,18 @@ providing an at-a-glance view of the state of the tram system.
 
 ## Open work
 
-- [TV-0047](Tasks/TV-0047-tram-event-timing-trial.md) - REVIEW: use stop arrival and departure readiness for tram event cues.
+No open tasks. New work is defined from [Tasks/_template.md](Tasks/_template.md).
 
 ## Completed work
 
-All work through TV-0046 is merged and retired; the retired
+All work through TV-0047 is merged and retired; the retired
 tasks are listed below. New work is defined from
 [_template.md](Tasks/_template.md) and listed under
 [Open work](#open-work).
 
 | Task                                           | Deliverable                                                       |
 | ---------------------------------------------- | ----------------------------------------------------------------- |
+| ~~TV-0047~~ | DONE — Use actual stop arrival and readiness to depart for tram event cues. |
 | ~~TV-0046~~ | DONE — Tram events zoom badge and Help hint. |
 | ~~TV-0045~~ | DONE — Close-zoom tram event particles, approved locally and deployed for phone testing. |
 | ~~TV-0044~~ | DONE — Remember Heatmap, Routes and Metro visibility in the same browser. |
