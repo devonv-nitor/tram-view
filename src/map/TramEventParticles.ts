@@ -6,7 +6,7 @@ import {
   type TramStreamHandle,
 } from "../lib/hfp.ts";
 
-const MIN_ZOOM = 17;
+const MIN_ZOOM = 16;
 const MAX_EVENT_AGE_MS = 5_000;
 const PARTICLE_LIFETIME_MS = 1_600;
 const MAX_PARTICLES = 12;
